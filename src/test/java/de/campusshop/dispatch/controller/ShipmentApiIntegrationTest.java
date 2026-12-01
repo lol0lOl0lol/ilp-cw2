@@ -51,8 +51,6 @@ class ShipmentApiIntegrationTest {
 
     @Test
     void registerReadListAndDelete() throws Exception {
-        // TODO: POST /dispatch/manifests (201), then GET /shipments/{ref}, GET /shipments/{ref}/manifest,
-        //       GET /carriers/{carrierId}/shipments and DELETE /shipments/{ref}; finally expect 404
         String carrier = UUID.randomUUID().toString();
         String manifestNo = UUID.randomUUID().toString();
         byte[] raw = manifestJson(manifestNo, carrier).getBytes(StandardCharsets.UTF_8);
@@ -115,7 +113,6 @@ class ShipmentApiIntegrationTest {
 
     @Test
     void invalidManifestsAreRejected() throws Exception {
-        // TODO: missing carrier.carrierId, invalid contactEmail, empty parcels, weightKg <= 0 -> 400
         for (String scenario : new String[]{"missing-carrier-id", "invalid-email", "empty-parcels",
                 "zero-weight", "negative-weight"}) {
             String manifestNo = UUID.randomUUID().toString();
@@ -145,7 +142,6 @@ class ShipmentApiIntegrationTest {
 
     @Test
     void duplicateManifestIsAConflict() throws Exception {
-        // TODO: register the same manifestNo twice -> 409 DUPLICATE_MANIFEST
         String manifestNo = UUID.randomUUID().toString();
         String carrier = UUID.randomUUID().toString();
         byte[] raw = manifestJson(manifestNo, carrier).getBytes(StandardCharsets.UTF_8);

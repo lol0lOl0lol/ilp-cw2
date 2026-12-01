@@ -35,7 +35,6 @@ public class ShipmentQueryService {
     }
 
     public ShipmentSummary find(String shipmentRef) {
-        // TODO: test
         return mapper.toSummary(
                 shipments.get(shipmentRef).orElseThrow(() -> new ShipmentNotFoundException(shipmentRef))
         );
@@ -43,13 +42,11 @@ public class ShipmentQueryService {
 
     /** Oldest dispatchDate first. */
     public List<ShipmentSummary> listByCarrier(String carrierId) {
-        // TODO: test
         return shipments.listByCarrier(carrierId).stream().map(mapper::toSummary).toList();
     }
 
     /** The archived manifest bytes. */
     public byte[] manifest(String shipmentRef) {
-        // TODO: test
         ShipmentItem shipmentItem = shipments.get(shipmentRef)
                 .orElseThrow(() -> new ShipmentNotFoundException(shipmentRef));
 
@@ -57,7 +54,6 @@ public class ShipmentQueryService {
     }
 
     public void delete(String shipmentRef) {
-        // TODO: test
         ShipmentItem shipmentItem = shipments.get(shipmentRef)
                 .orElseThrow(() -> new ShipmentNotFoundException(shipmentRef));
 

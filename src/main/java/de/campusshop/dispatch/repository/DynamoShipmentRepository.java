@@ -33,7 +33,7 @@ import java.util.Optional;
  *   <li>{@code carrier-dispatch-index}: partition key {@code carrierId}, sort key {@code dispatchDate}.</li>
  * </ul>
  *
- * <p>TODO (student): implement the five methods — see CW2 spec §4.2 and Appendix D.
+ * <p>See CW2 spec §4.2 and Appendix D for the repository operations.
  */
 @Repository
 @Profile("!inmemory")

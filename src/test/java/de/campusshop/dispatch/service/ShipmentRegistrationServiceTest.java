@@ -69,8 +69,6 @@ class ShipmentRegistrationServiceTest {
 
     @Test
     void registersArchivesAndIndexesAShipment() {
-        // TODO: stub tariffClient.findTariff(...), call register(...), assert the charges, the total and
-        //       that archive.archive(...) and shipments.put(...) were called
         givenKnownTariffs();
         byte[] raw = rawManifest();
 
@@ -107,8 +105,6 @@ class ShipmentRegistrationServiceTest {
 
     @Test
     void unknownTariffLeavesTheParcelUnrated() {
-        // TODO: make tariffClient.findTariff(...) return Optional.empty() for one parcel and assert it is
-        //       UNRATED, still counted in parcelCount and left out of totalCharge
         when(tariffClient.findTariff("TRF-1")).thenReturn(Optional.of(standard()));
         when(tariffClient.findTariff("TRF-2")).thenReturn(Optional.empty());
 
@@ -130,8 +126,6 @@ class ShipmentRegistrationServiceTest {
 
     @Test
     void duplicateManifestIsRejectedBeforeAnythingIsWritten() {
-        // TODO: stub shipments.manifestExists(...) = true, expect DuplicateManifestException and verify
-        //       that nothing was archived or put
         when(shipments.manifestExists(MANIFEST)).thenReturn(true);
 
         assertThatThrownBy(() -> service.register(manifest(), rawManifest()))
@@ -144,7 +138,6 @@ class ShipmentRegistrationServiceTest {
 
     @Test
     void failedIndexWriteRemovesTheArchivedManifest() {
-        // TODO: make shipments.put(...) throw and verify archive.remove(...) with the archived key
         givenKnownTariffs();
         RuntimeException failure = new RuntimeException("index unavailable");
         doThrow(failure).when(shipments).put(any(ShipmentItem.class));

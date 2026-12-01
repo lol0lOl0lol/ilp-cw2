@@ -27,7 +27,7 @@ import java.util.UUID;
 /**
  * Registers a validated manifest. Dependencies are wired for you through constructor injection.
  *
- * <p>TODO (student): implement {@link #register} in the order of CW2 spec §4.0 — duplicate check,
+ * <p>Registration follows CW2 spec §4.0 — duplicate check,
  * archive in S3, price every parcel, index in DynamoDB, and remove the archived object again if the
  * DynamoDB write fails.
  */
@@ -58,7 +58,6 @@ public class ShipmentRegistrationService {
      * @param rawManifest the request body exactly as received; this is what goes to S3
      */
     public ShipmentRecord register(DispatchManifest manifest, byte[] rawManifest) {
-        // TODO: test
         if (shipments.manifestExists(manifest.manifestNo())) {
             throw new DuplicateManifestException(manifest.manifestNo());
         }

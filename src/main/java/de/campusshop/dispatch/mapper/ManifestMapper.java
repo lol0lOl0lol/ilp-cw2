@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * Converts between the external tariff JSON, the internal model and the response DTOs.
  *
- * <p>TODO (student): implement the four methods — see CW2 spec §2.2 for the response shapes.
+ * <p>See CW2 spec §2.2 for the response shapes.
  */
 @Component
 public class ManifestMapper {
@@ -34,7 +34,6 @@ public class ManifestMapper {
 
     /** One priced parcel. For an UNRATED parcel all tariff fields and the charge are null. */
     public ParcelCharge toParcelCharge(RatedParcel parcel) {
-        // TODO: test
         if (parcel.rating() == Rating.UNRATED) {
             return new ParcelCharge(
                     parcel.parcelNo(),
@@ -63,7 +62,6 @@ public class ManifestMapper {
 
     /** The full registration response: the stored item plus every priced parcel. */
     public ShipmentRecord toRecord(ShipmentItem item, List<RatedParcel> parcels) {
-        // TODO: test
         return new ShipmentRecord(
                 item.shipmentRef(),
                 item.manifestNo(),
@@ -80,7 +78,6 @@ public class ManifestMapper {
 
     /** The stored item as returned by the read endpoints (no parcels). */
     public ShipmentSummary toSummary(ShipmentItem item) {
-        // TODO: test
         return new ShipmentSummary(
                 item.shipmentRef(),
                 item.manifestNo(),

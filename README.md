@@ -70,7 +70,7 @@ written to `target/surefire-reports/`.
 
 ## Requirements
 
-This catalogue summarises the project requirements from the ILP CW2 specification
+This catalogue details the project requirements from the ILP CW2 specification
 (sections 2–4 and Appendices E–G), together with the quality criteria selected for
 the Software Testing portfolio. The specification remains the authoritative source
 for the original ILP requirements. The entries below describe expected behaviour;
@@ -79,8 +79,21 @@ them.
 
 ### Requirements selected for focused testing
 
-The portfolio focuses on three functional areas. The identifiers below allow
-test plans and results to refer to individual requirements.
+<a name="selected-requirements-summary"></a>
+
+**Summary**
+
+- **Calculation:** correct parcel charges and shipment totals, including `UNRATED` handling.
+- **Archiving:** preserve and retrieve the original manifest bytes, with clean-up after a failed index write.
+- **Deletion:** remove the archived manifest and shipment index, including missing-shipment and storage-failure behaviour.
+
+Measurable attributes concern monetary accuracy, byte-for-byte archive fidelity
+and a 100 ms response time. Qualitative requirements concern maintainability
+through separation of responsibilities and testability through replaceable
+dependencies.
+
+The detailed requirements follow. Their identifiers allow test plans and results
+to refer to individual requirements.
 
 **Parcel charge calculation** — ILP sections 2.2 and 3.
 

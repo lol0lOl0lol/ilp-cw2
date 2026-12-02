@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ShipmentRegistrationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">dispatch-manifest-hub</a> &gt; <a href="index.source.html" class="el_package">de.campusshop.dispatch.service</a> &gt; <span class="el_source">ShipmentRegistrationService.java</span></div><h1>ShipmentRegistrationService.java</h1><pre class="source lang-java linenums">package de.campusshop.dispatch.service;
+
+import de.campusshop.dispatch.client.TariffClient;
+import de.campusshop.dispatch.dto.DispatchManifest;
+import de.campusshop.dispatch.dto.ParcelDto;
+import de.campusshop.dispatch.dto.ShipmentRecord;
+import de.campusshop.dispatch.exception.DuplicateManifestException;
+import de.campusshop.dispatch.mapper.ManifestMapper;
+import de.campusshop.dispatch.model.RatedParcel;
+import de.campusshop.dispatch.model.ShipmentItem;
+import de.campusshop.dispatch.model.ShipmentState;
+import de.campusshop.dispatch.model.Tariff;
+import de.campusshop.dispatch.repository.ManifestArchive;
+import de.campusshop.dispatch.repository.ShipmentRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Registers a validated manifest. Dependencies are wired for you through constructor injection.
+ *
+ * &lt;p&gt;Registration follows CW2 spec §4.0 — duplicate check,
+ * archive in S3, price every parcel, index in DynamoDB, and remove the archived object again if the
+ * DynamoDB write fails.
+ */
+@Service
+public class ShipmentRegistrationService {
+
+<span class="fc" id="L37">    private static final Logger log = LoggerFactory.getLogger(ShipmentRegistrationService.class);</span>
+
+    private final ShipmentRepository shipments;
+    private final ManifestArchive archive;
+    private final TariffClient tariffClient;
+    private final ChargeCalculator calculator;
+    private final ManifestMapper mapper;
+    private final Clock clock;
+
+    public ShipmentRegistrationService(ShipmentRepository shipments, ManifestArchive archive, TariffClient tariffClient,
+<span class="fc" id="L47">                                       ChargeCalculator calculator, ManifestMapper mapper, Clock clock) {</span>
+<span class="fc" id="L48">        this.shipments = shipments;</span>
+<span class="fc" id="L49">        this.archive = archive;</span>
+<span class="fc" id="L50">        this.tariffClient = tariffClient;</span>
+<span class="fc" id="L51">        this.calculator = calculator;</span>
+<span class="fc" id="L52">        this.mapper = mapper;</span>
+<span class="fc" id="L53">        this.clock = clock;</span>
+<span class="fc" id="L54">    }</span>
+
+    /**
+     * @param manifest    the parsed and validated manifest
+     * @param rawManifest the request body exactly as received; this is what goes to S3
+     */
+    public ShipmentRecord register(DispatchManifest manifest, byte[] rawManifest) {
+<span class="fc bfc" id="L61" title="All 2 branches covered.">        if (shipments.manifestExists(manifest.manifestNo())) {</span>
+<span class="fc" id="L62">            throw new DuplicateManifestException(manifest.manifestNo());</span>
+        }
+
+<span class="fc" id="L65">        String shipmentRef = UUID.randomUUID().toString();</span>
+<span class="fc" id="L66">        Instant registeredAt = clock.instant();</span>
+<span class="fc" id="L67">        String manifestKey = String.format(&quot;%s/%s/%s.json&quot;,</span>
+                &quot;manifests&quot;,
+<span class="fc" id="L69">                manifest.carrier().carrierId(),</span>
+                shipmentRef
+        );
+
+<span class="fc" id="L73">        archive.archive(manifestKey, rawManifest);</span>
+
+        // get ratedParcels, parcelCount and totalCharge
+<span class="fc" id="L76">        ArrayList&lt;RatedParcel&gt; ratedParcels = new ArrayList&lt;&gt;();</span>
+<span class="fc" id="L77">        int parcelCount = 0;</span>
+<span class="fc" id="L78">        BigDecimal totalCharge = BigDecimal.ZERO;</span>
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        for (ParcelDto parcel : manifest.parcels()) {</span>
+<span class="fc" id="L80">            String tariffCode = parcel.tariffCode();</span>
+<span class="fc" id="L81">            BigDecimal weightKg = parcel.weightKg();</span>
+
+<span class="fc" id="L83">            Optional&lt;Tariff&gt; tariff = tariffClient.findTariff(tariffCode);</span>
+<span class="fc" id="L84">            BigDecimal charge = tariff.map(value -&gt; calculator.charge(value, weightKg)).orElse(null);</span>
+<span class="fc bfc" id="L85" title="All 2 branches covered.">            totalCharge = totalCharge.add(charge == null ? BigDecimal.ZERO : charge);</span>
+
+<span class="fc" id="L87">            ratedParcels.add(new RatedParcel(</span>
+                    ++parcelCount,
+                    tariffCode,
+                    weightKg,
+<span class="fc" id="L91">                    tariff.orElse(null),</span>
+                    charge
+            ));
+<span class="fc" id="L94">        }</span>
+
+<span class="fc" id="L96">        ShipmentItem shipmentItem = new ShipmentItem(</span>
+                shipmentRef,
+<span class="fc" id="L98">                manifest.manifestNo(),</span>
+<span class="fc" id="L99">                manifest.carrier().carrierId(),</span>
+<span class="fc" id="L100">                manifest.dispatchDate(),</span>
+                registeredAt,
+                ShipmentState.REGISTERED,
+                parcelCount,
+                totalCharge,
+                manifestKey
+        );
+
+<span class="fc" id="L108">        try { shipments.put(shipmentItem); } catch (RuntimeException e1) {</span>
+            try {
+<span class="fc" id="L110">                archive.remove(manifestKey);</span>
+<span class="fc" id="L111">            } catch (Exception e2) {</span>
+<span class="fc" id="L112">                e1.addSuppressed(e2);</span>
+<span class="fc" id="L113">            }</span>
+<span class="fc" id="L114">            throw e1;</span>
+<span class="fc" id="L115">        }</span>
+
+<span class="fc" id="L117">        return mapper.toRecord(shipmentItem, ratedParcels);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.16.202610240946</span></div></body></html>

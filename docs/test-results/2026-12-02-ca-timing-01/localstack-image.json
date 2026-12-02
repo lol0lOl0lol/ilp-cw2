@@ -1,0 +1,157 @@
+[
+    {
+        "Id": "sha256:b279c01f4cfb8f985a482e4014cabc1e2697b9d7a6c8c8db2e40f4d9f93687c7",
+        "RepoTags": [
+            "localstack/localstack:3"
+        ],
+        "RepoDigests": [
+            "localstack/localstack@sha256:b279c01f4cfb8f985a482e4014cabc1e2697b9d7a6c8c8db2e40f4d9f93687c7"
+        ],
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2024-10-08T11:22:04.971577725Z",
+        "Config": {
+            "ExposedPorts": {
+                "4510/tcp": {},
+                "4511/tcp": {},
+                "4512/tcp": {},
+                "4513/tcp": {},
+                "4514/tcp": {},
+                "4515/tcp": {},
+                "4516/tcp": {},
+                "4517/tcp": {},
+                "4518/tcp": {},
+                "4519/tcp": {},
+                "4520/tcp": {},
+                "4521/tcp": {},
+                "4522/tcp": {},
+                "4523/tcp": {},
+                "4524/tcp": {},
+                "4525/tcp": {},
+                "4526/tcp": {},
+                "4527/tcp": {},
+                "4528/tcp": {},
+                "4529/tcp": {},
+                "4530/tcp": {},
+                "4531/tcp": {},
+                "4532/tcp": {},
+                "4533/tcp": {},
+                "4534/tcp": {},
+                "4535/tcp": {},
+                "4536/tcp": {},
+                "4537/tcp": {},
+                "4538/tcp": {},
+                "4539/tcp": {},
+                "4540/tcp": {},
+                "4541/tcp": {},
+                "4542/tcp": {},
+                "4543/tcp": {},
+                "4544/tcp": {},
+                "4545/tcp": {},
+                "4546/tcp": {},
+                "4547/tcp": {},
+                "4548/tcp": {},
+                "4549/tcp": {},
+                "4550/tcp": {},
+                "4551/tcp": {},
+                "4552/tcp": {},
+                "4553/tcp": {},
+                "4554/tcp": {},
+                "4555/tcp": {},
+                "4556/tcp": {},
+                "4557/tcp": {},
+                "4558/tcp": {},
+                "4559/tcp": {},
+                "4566/tcp": {},
+                "5678/tcp": {}
+            },
+            "Env": [
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/localstack/java/11/bin",
+                "LANG=C.UTF-8",
+                "GPG_KEY=A035C8C19219BA821ECEA86B64E628F8D684696D",
+                "PYTHON_VERSION=3.11.10",
+                "LD_LIBRARY_PATH=/lib:/lib/server",
+                "USER=localstack",
+                "PYTHONUNBUFFERED=1",
+                "JAVA_HOME=/usr/lib/localstack/java/11",
+                "LOCALSTACK_BUILD_DATE=2024-10-08",
+                "LOCALSTACK_BUILD_GIT_HASH=529aba7d8",
+                "LOCALSTACK_BUILD_VERSION=3.8.1"
+            ],
+            "Entrypoint": [
+                "docker-entrypoint.sh"
+            ],
+            "Volumes": {
+                "/var/lib/localstack": {}
+            },
+            "WorkingDir": "/opt/code/localstack/",
+            "Labels": {
+                "authors": "LocalStack Contributors",
+                "description": "LocalStack Docker image",
+                "maintainer": "LocalStack Team (info@localstack.cloud)"
+            },
+            "ArgsEscaped": true,
+            "Healthcheck": {
+                "Test": [
+                    "CMD-SHELL",
+                    ".venv/bin/localstack status services --format=json"
+                ],
+                "Interval": 10000000000,
+                "Timeout": 5000000000,
+                "StartPeriod": 15000000000,
+                "Retries": 5
+            },
+            "Shell": [
+                "/bin/bash",
+                "-c"
+            ]
+        },
+        "Architecture": "amd64",
+        "Os": "linux",
+        "Size": 2077578454,
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:8d853c8add5d1e7b0aafc4b68a3d9fb8e7a0da27970c2acf831fe63be4a0cd2c",
+                "sha256:1eae3090c894bdd0f65111e623739bffb086c52e0e648ef32b0a0ba83397d061",
+                "sha256:5b2bbb7d3a14a5b80c6aac1ff9fed365b9971aa1411e25c14626eb9561808370",
+                "sha256:b37145d52b364708c498d39a83e00753daa2b4f36b7dacfdfe885f54ffae70a0",
+                "sha256:067d1bd9705db37041d259219083fc775b0f1852116e2d223942817775c1fe58",
+                "sha256:76be59c792f1ed154fefd62377a0297a1a64a221162a77c5c1afb096dfa100e2",
+                "sha256:c3c389fb3b1da4038bb4945a1a2c10338a82cf841049caab1d8c3980f54dab87",
+                "sha256:6da65f1d8261b847e5ab78dc0a3f89d98b5d7361988df51ce480c7a2a6a49663",
+                "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+                "sha256:73194943f45454a551411aeab77e3518ad8fc459edee9a9d1d2fb211b7eabaf6",
+                "sha256:cbae9702600e57736fa4aaaabc6d5e2428410b524d73170f8fa8468948e07b7d",
+                "sha256:135524a3d133931182edf145a656e75e5ab05a179b18385dca41f423592d902d",
+                "sha256:f18e43ed8b767498248e28aa84fdd0fdd761a73a645d6fd3591f52bef292f688",
+                "sha256:4fe7bc13510bf7ae7576447bb3beb03cea17e29a2fdc782f26febc27305a32c4",
+                "sha256:0db93de86524d3d54e23893f50d06e7c43dc79ea68e71caf0981aa31a26a196c",
+                "sha256:6bab825b7518e262b03271a5ad84544366b4b51b92c320d6eff331d7a95f89ae",
+                "sha256:b40d87c96e1431495fd5e81fed49337e872b8a84169f43b1fd0a4302fa1ecdbe",
+                "sha256:0305433472c67e41beb225e8d1780bc026318641492c756939ba6cf05a3386f9",
+                "sha256:57921c9d192e379068c9f348d1fcbbdaa5196bfc25dbcc5ebdbf1f4098f26a04",
+                "sha256:66d0dce78fd5b6a2103a990f6a3177e21259fea9ffd6c58ee534d0c44cc726eb",
+                "sha256:3891023857baf04c654a79933df35f19042802aa318d4f1811012749a8cc0ad4",
+                "sha256:5d948d5a9eac4bdc191b69f35c560f9e97573b0bf2027594e162b9e318e828db",
+                "sha256:212091f46799e2dde27462e1d48d56967f9637b3671abc1a28485ff8dc5204b8",
+                "sha256:bd0a7e1a33babc6a1318c3a8eb2ec61d5c6e820076603307d841acb5923ad7c2",
+                "sha256:0fb9a37f4623ddff36a389f7a53b384c5e4377b874ca2e9336e996818401b19a"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-11-27T10:49:16.417641713Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.docker.distribution.manifest.list.v2+json",
+            "digest": "sha256:b279c01f4cfb8f985a482e4014cabc1e2697b9d7a6c8c8db2e40f4d9f93687c7",
+            "size": 743
+        },
+        "Identity": {
+            "Pull": [
+                {
+                    "Repository": "docker.io/localstack/localstack"
+                }
+            ]
+        }
+    }
+]

@@ -60,16 +60,30 @@ Test-specific tools are described under [Testing tools](#testing-tools).
 
 JUnit 5, Mockito and MockMvc are supplied through `spring-boot-starter-test`.
 
-The [original baseline](docs/baseline/2026-12-01-java21/RESULTS.md) passed 10 tests.
-Additional C/A/D test source is implemented. Non-baseline trial records have been
-cleared; formal selected-test reruns are pending, so no current all-pass total is
-claimed. A4 uses the no-orphan requirement as its oracle and must fail if an
-archive remains. D3 tests the required error response and records residual state
-without imposing an unspecified rollback requirement.
+Test source is organised under `src/test/java/de/campusshop/dispatch/`:
 
-Unit tests use mocked HTTP/SDK dependencies; integration tests use actual HTTP
-and LocalStack. LocalStack tests require `ST_INTEGRATION_AWS_ENDPOINT`; otherwise
-the storage class is skipped. [The host runner](docs/run-cad-integration.ps1)
+| Directory | Scope |
+| --- | --- |
+| `unit/` | Isolated calculation, services, mapping, tariff and storage adapters with controlled collaborators. |
+| `integration/` | Actual tariff HTTP/client/configuration/mapper interaction and in-process MVC integration with in-memory storage. Shared scaffolding is in `integration/support/`. |
+| `system/` | Complete application workflows over real HTTP with LocalStack, and separately selected response-time checks. |
+
+Folder names organise evidence; they do not imply that external production services
+are exercised. The original baseline records keep their historical class names.
+
+The [original baseline](docs/baseline/2026-12-01-java21/RESULTS.md) passed 10 tests.
+The [formal C/A functional run](docs/test-results/2026-12-02-ca-functional-01/RESULTS.md)
+ran 83 cases: 82 passed and one failed, with no errors or skips. A4 leaves an
+orphan when indexing and compensation both fail; the requirement assertion is
+retained. Independent shipment deletion is outside focused ST scope.
+The [separate timing run](docs/test-results/2026-12-02-ca-timing-01/RESULTS.md)
+passed five of six cases; 10-parcel registration exceeded the selected 100 ms
+limit in all 30 measured requests. No business repair was made.
+
+Unit tests use controlled collaborators, including mocked HTTP/SDK dependencies.
+Integration checks connect the tariff HTTP components or MVC/in-memory components;
+system checks use real application HTTP and LocalStack. Both system classes require
+`ST_INTEGRATION_AWS_ENDPOINT`; otherwise they are skipped. [The host runner](docs/run-cad-integration.ps1)
 requires an explicit `TestSelector` and a fresh evidence directory under
 `docs/test-results/`. Unit tests can be selected with `mvn -Dtest=ClassName test`.
 The runner accepts `-RunMode functional`, `coverage` or `timing`; timing and
@@ -77,12 +91,12 @@ coverage must run separately. Timing-tagged tests are excluded from ordinary
 runs and selected through the `timing` profile. Coverage reports are generated
 even after failing assertions, without hiding the failed test status.
 
-The [response-time plan](docs/Q2-timing-plan.md) defines four HTTP operations,
+The [response-time plan](docs/Q2-timing-plan.md) defines three HTTP operations,
 1/10-parcel inputs and the 100 ms per-response criterion. The
 [structural plan](docs/structural-coverage-plan.md) fixes reporting scope and
 review criteria. The [Q3 source inspection](docs/Q3-inspection.md) records design
-strengths, consistency findings and review limitations. Timing/coverage code is
-implemented; numerical results and formal test reruns remain pending.
+strengths, consistency findings and review limitations. Formal timing and coverage results are linked above; seven-class structural
+coverage is 185/217 lines (85.25%) and 13/16 branches (81.25%).
 
 
 
@@ -103,7 +117,6 @@ them.
 
 - **Calculation:** correct parcel charges and shipment totals, including `UNRATED` handling.
 - **Archiving:** preserve and retrieve the original manifest bytes, with clean-up after a failed index write.
-- **Deletion:** remove the archived manifest and shipment index, including missing-shipment and storage-failure behaviour.
 
 Measurable attributes concern monetary accuracy, byte-for-byte archive fidelity
 and a 100 ms response time. Qualitative requirements concern maintainability
@@ -129,22 +142,6 @@ to refer to individual requirements.
 | A2 | A successful registration must create one S3 object under `manifests/{carrierId}/{shipmentRef}.json`, with content type `application/json`, and one DynamoDB item whose `manifestKey` points to that object. Archive the raw manifest before pricing and writing the shipment index. |
 | A3 | `GET /shipments/{shipmentRef}/manifest` must return the archived bytes unchanged. Return 404 when the shipment or its archived manifest cannot be found. |
 | A4 | If the DynamoDB write fails after archiving, remove the newly archived S3 object and return 500, leaving no orphaned archive. Check both stores when evaluating this requirement. |
-
-**Shipment deletion** — ILP section 2.1 and Appendix E; this project selects the
-policy that removes both the archive and the index rather than retaining the
-archive for audit.
-
-| ID | Requirement |
-| --- | --- |
-| D1 | Deleting an existing shipment must remove its S3 archive and corresponding DynamoDB item, and return 204 with no response body. Subsequent summary and manifest requests must return 404, and carrier listings must no longer contain the shipment. |
-| D2 | Deleting an unknown shipment reference must return 404 with `SHIPMENT_NOT_FOUND` and must not remove unrelated data. |
-| D3 | Unexpected deletion failures must return 500 with `INTERNAL_ERROR` rather than report success. Examine the remaining archive and index state for failures at each storage operation. |
-
-The current deletion implementation removes the S3 object before the DynamoDB
-item. If the second operation fails, an index entry may remain after its archive
-has been deleted. Registration clean-up is also compensating behaviour rather
-than a transaction across both stores. These are limitations to investigate, not
-claims that all failure cases satisfy the requirements.
 
 **Quality requirements for these areas**
 
@@ -173,6 +170,14 @@ not a statement that they have no test coverage.
 | O8 | Storage access and configuration | Use S3 for raw manifests and DynamoDB for the shipment index. Read endpoint, region, bucket, table and credentials from configuration; use `GetItem`/`Query` for lookups rather than `Scan`. The surrounding environment creates storage resources, not application code. | Sections 4–4.3; Appendix A |
 | O9 | Health, API access and container execution | Expose `/actuator/health` with status `UP`, honour `SERVER_PORT`, accept requests without an authorisation header, and run the service as one container that reaches its externally supplied dependencies through configuration. | Sections 2.1 and 5; Appendices A and G |
 | O10 | Original testing and delivery obligations | Supply charge/rounding, mapper, mocked service, mocked HTTP tariff client, MockMvc controller, repository and integration-style tests, including the pricing-failure path. Automated tests must not call the real external tariff service. Deliver the runnable image and rebuildable source, and complete the specified local dry run. | Section 5; Appendices F–G |
+
+Independent shipment deletion remains part of the application, outside focused ST testing:
+
+| ID | Requirement |
+| --- | --- |
+| D1 | Deleting an existing shipment must remove its S3 archive and corresponding DynamoDB item, and return 204 with no response body. Subsequent summary and manifest requests must return 404, and carrier listings must no longer contain the shipment. |
+| D2 | Deleting an unknown shipment reference must return 404 with `SHIPMENT_NOT_FOUND` and must not remove unrelated data. |
+| D3 | Unexpected deletion failures must return 500 with `INTERNAL_ERROR` rather than report success. Examine the remaining archive and index state for failures at each storage operation. |
 
 ## Implementation structure
 

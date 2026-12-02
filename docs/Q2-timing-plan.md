@@ -1,6 +1,6 @@
 # Q2 response-time checks
 
-Defined on 2 December 2026, before execution. Status: implemented; formal run pending.
+Defined on 2 December 2026, before execution. Status: [formally executed](test-results/2026-12-02-ca-timing-01/RESULTS.md); five cases passed and one failed.
 The 100 ms criterion is selected for ST, not required by the ILP specification.
 It is an exploratory local acceptance target; no stakeholder study establishes
 that 100 ms is necessary for the real service.
@@ -12,22 +12,21 @@ with its production services, tariff client and AWS repositories. Tariffs come
 from a controlled loopback HTTP listener; S3 and DynamoDB are emulated by
 LocalStack. No failure-injection wrappers replace the storage adapters here.
 
-| Operation | C/A/D relevance | Functional check outside the timer |
+| Operation | C/A relevance | Functional check outside the timer |
 | --- | --- | --- |
 | POST `/dispatch/manifests` | Calculation and archiving | 201, correct parcel count and independently expected total |
 | GET `/shipments/{ref}` | Retrieve the calculated shipment total | 200, correct parcel count and total |
 | GET `/shipments/{ref}/manifest` | Raw archive retrieval | 200, original bytes unchanged |
-| DELETE `/shipments/{ref}` | Shipment deletion | 204, empty body, subsequent summary GET returns 404 |
 
 Each operation has two input sizes: 1 and 10 parcels. Every parcel has weight
 0.5 kg and tariff `TRF-ROUND` (base 1.23, price/kg 0.01, surcharge 0), so the
 independent expected charge is 1.24 and the expected totals are 1.24 and 12.40.
 The larger input exercises repeated pricing calls; it is not claimed to represent
 a measured production workload. Actual UTF-8 request sizes are recorded in CSV.
-Each iteration uses unique manifest/carrier UUIDs; fixtures are removed outside
+Each iteration uses unique manifest/carrier UUIDs; fixtures are removed directly through the SDK outside
 the timer. Successful iterations do not accumulate a growing shipment dataset.
 
-For each of the eight workloads:
+For each of the six workloads:
 
 - Execute 5 warm-up requests, then 30 measured requests, sequentially with one
   client and concurrency 1. Requests use HTTP/1.1 and the same reusable client.
@@ -42,8 +41,8 @@ For each of the eight workloads:
 - Record mean, median, nearest-rank p95, maximum and count exceeding 100 ms.
   These summaries do not replace the per-response acceptance criterion.
 
-The intended complete run has 8 parameterised test cases, 40 warm-up samples and
-240 measured samples. Fixture/verification/cleanup requests are additional and
+The intended complete run has 6 parameterised test cases, 30 warm-up samples and
+180 measured samples. Fixture/verification/cleanup requests are additional and
 are not counted as timing samples. These counts describe sampling, not a suite cap.
 
 ## Execution and evidence

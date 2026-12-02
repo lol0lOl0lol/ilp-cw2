@@ -1,0 +1,14 @@
+-------------------------------------------------------------------------------
+Test set: de.campusshop.dispatch.system.ManifestWorkflowSystemTest$Archiving
+-------------------------------------------------------------------------------
+Tests run: 6, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 1.662 s <<< FAILURE! -- in de.campusshop.dispatch.system.ManifestWorkflowSystemTest$Archiving
+de.campusshop.dispatch.system.ManifestWorkflowSystemTest$Archiving.failedRegistrationLeavesNoArchiveWhenCompensationFails -- Time elapsed: 0.132 s <<< FAILURE!
+java.lang.AssertionError: 
+[A4: failed registration must leave no S3 archive] 
+Expecting empty but was: ["manifests/9c1f7a14-3c9c-4102-9bfc-64973c6b2881/280d6a64-53ff-4ab1-94c6-2e357d1fd4f2.json"]
+	at de.campusshop.dispatch.system.ManifestWorkflowSystemTest$Archiving.failedRegistrationLeavesNoArchiveWhenCompensationFails(ManifestWorkflowSystemTest.java:184)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+

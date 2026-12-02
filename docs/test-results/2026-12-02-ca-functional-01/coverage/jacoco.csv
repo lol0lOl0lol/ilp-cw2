@@ -1,0 +1,8 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+dispatch-manifest-hub,de.campusshop.dispatch.service,ChargeCalculator,0,19,0,0,0,4,0,2,0,2
+dispatch-manifest-hub,de.campusshop.dispatch.service,ShipmentRegistrationService,0,177,0,6,0,40,0,7,0,4
+dispatch-manifest-hub,de.campusshop.dispatch.service,ShipmentQueryService,24,76,0,0,5,12,2,8,2,8
+dispatch-manifest-hub,de.campusshop.dispatch.client,RestTariffClient,0,43,0,2,0,14,0,4,0,3
+dispatch-manifest-hub,de.campusshop.dispatch.mapper,ManifestMapper,0,114,0,2,0,44,0,6,0,5
+dispatch-manifest-hub,de.campusshop.dispatch.repository,DynamoShipmentRepository,124,244,3,3,27,47,4,5,2,4
+dispatch-manifest-hub,de.campusshop.dispatch.repository,S3ManifestArchive,0,64,0,0,0,24,0,4,0,4

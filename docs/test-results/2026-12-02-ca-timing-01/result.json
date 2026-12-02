@@ -1,0 +1,74 @@
+[
+  {
+    "workload": "manifest-1",
+    "measuredCount": 30,
+    "expectedMeasuredCount": 30,
+    "complete": true,
+    "over100Ms": 0,
+    "recordedNonOkOutcomes": 0,
+    "meanMs": 12.252497666666667,
+    "medianMs": 12.022196,
+    "p95MsNearestRank": 14.166876,
+    "maxMs": 15.368942
+  },
+  {
+    "workload": "manifest-10",
+    "measuredCount": 30,
+    "expectedMeasuredCount": 30,
+    "complete": true,
+    "over100Ms": 0,
+    "recordedNonOkOutcomes": 0,
+    "meanMs": 11.914875166666667,
+    "medianMs": 11.504757,
+    "p95MsNearestRank": 15.17569,
+    "maxMs": 16.037435
+  },
+  {
+    "workload": "register-1",
+    "measuredCount": 30,
+    "expectedMeasuredCount": 30,
+    "complete": true,
+    "over100Ms": 0,
+    "recordedNonOkOutcomes": 0,
+    "meanMs": 29.263732633333333,
+    "medianMs": 27.6108875,
+    "p95MsNearestRank": 35.06761,
+    "maxMs": 67.416963
+  },
+  {
+    "workload": "register-10",
+    "measuredCount": 30,
+    "expectedMeasuredCount": 30,
+    "complete": true,
+    "over100Ms": 30,
+    "recordedNonOkOutcomes": 0,
+    "meanMs": 433.8552948,
+    "medianMs": 426.416774,
+    "p95MsNearestRank": 465.274887,
+    "maxMs": 474.516736
+  },
+  {
+    "workload": "summary-1",
+    "measuredCount": 30,
+    "expectedMeasuredCount": 30,
+    "complete": true,
+    "over100Ms": 0,
+    "recordedNonOkOutcomes": 0,
+    "meanMs": 12.3838411,
+    "medianMs": 12.176964,
+    "p95MsNearestRank": 18.281489,
+    "maxMs": 20.853617
+  },
+  {
+    "workload": "summary-10",
+    "measuredCount": 30,
+    "expectedMeasuredCount": 30,
+    "complete": true,
+    "over100Ms": 0,
+    "recordedNonOkOutcomes": 0,
+    "meanMs": 10.741567166666666,
+    "medianMs": 10.03337,
+    "p95MsNearestRank": 15.698675,
+    "maxMs": 16.063099
+  }
+]

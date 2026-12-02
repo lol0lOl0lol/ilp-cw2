@@ -1,0 +1,1 @@
+{"workload":"register-1","measuredCount":30,"expectedMeasuredCount":30,"complete":true,"over100Ms":0,"recordedNonOkOutcomes":0,"meanMs":29.263732633333333,"medianMs":27.6108875,"p95MsNearestRank":35.06761,"maxMs":67.416963}

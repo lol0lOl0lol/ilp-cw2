@@ -1,0 +1,150 @@
+{
+  "groups": {
+    "integration": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "system": {
+      "tests": 10,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "unit": {
+      "tests": 65,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "failures": [
+    {
+      "class": "de.campusshop.dispatch.system.ManifestWorkflowSystemTest$Archiving",
+      "test": "failedRegistrationLeavesNoArchiveWhenCompensationFails",
+      "kind": "failure",
+      "message": "[A4: failed registration must leave no S3 archive] \nExpecting empty but was: [\"manifests/9c1f7a14-3c9c-4102-9bfc-64973c6b2881/280d6a64-53ff-4ab1-94c6-2e357d1fd4f2.json\"]"
+    }
+  ],
+  "coverage": {
+    "INSTRUCTION": {
+      "covered": 737,
+      "missed": 148
+    },
+    "BRANCH": {
+      "covered": 13,
+      "missed": 3
+    },
+    "LINE": {
+      "covered": 185,
+      "missed": 32
+    },
+    "COMPLEXITY": {
+      "covered": 36,
+      "missed": 6
+    },
+    "METHOD": {
+      "covered": 30,
+      "missed": 4
+    },
+    "CLASS": {
+      "covered": 7,
+      "missed": 0
+    }
+  },
+  "classes": [
+    {
+      "class": "ChargeCalculator",
+      "counters": {
+        "LINE": [
+          4,
+          0
+        ]
+      },
+      "missedMethods": []
+    },
+    {
+      "class": "ShipmentRegistrationService",
+      "counters": {
+        "BRANCH": [
+          6,
+          0
+        ],
+        "LINE": [
+          40,
+          0
+        ]
+      },
+      "missedMethods": []
+    },
+    {
+      "class": "ShipmentQueryService",
+      "counters": {
+        "LINE": [
+          12,
+          5
+        ]
+      },
+      "missedMethods": [
+        "delete",
+        "lambda$delete$3"
+      ]
+    },
+    {
+      "class": "RestTariffClient",
+      "counters": {
+        "BRANCH": [
+          2,
+          0
+        ],
+        "LINE": [
+          14,
+          0
+        ]
+      },
+      "missedMethods": []
+    },
+    {
+      "class": "ManifestMapper",
+      "counters": {
+        "BRANCH": [
+          2,
+          0
+        ],
+        "LINE": [
+          44,
+          0
+        ]
+      },
+      "missedMethods": []
+    },
+    {
+      "class": "DynamoShipmentRepository",
+      "counters": {
+        "BRANCH": [
+          3,
+          3
+        ],
+        "LINE": [
+          47,
+          27
+        ]
+      },
+      "missedMethods": [
+        "listByCarrier",
+        "remove"
+      ]
+    },
+    {
+      "class": "S3ManifestArchive",
+      "counters": {
+        "LINE": [
+          24,
+          0
+        ]
+      },
+      "missedMethods": []
+    }
+  ]
+}

@@ -1,4 +1,6 @@
-## C. Shipment Charge Calculation
+# LO1 Selected Requirements
+
+## Shipment Charge Calculation
 
 ### Brief Data Structure Descriptions
 
@@ -24,7 +26,7 @@ The total charge of a shipment is the sum of each `RATED` parcel's parcel charge
 
 Parcels that don't have a calculated charge because their `Tariff` is unavailable will be marked as `UNRATED`. This can occur if a tariff is unknown, or the tariff request encounters an HTTP error or timeout. Registration should continue. The parcel number, tariff code and weight should be retained, while `serviceName`, `baseFee`, `pricePerKg`, `fuelSurchargeRate` and `charge` should be `null`.
 
-## A. Raw Manifest Archiving and Retrieval
+## Raw Manifest Archiving and Retrieval
 
 ### Brief Data Structure Descriptions
 

@@ -63,9 +63,11 @@ The existing suite contains 10 active test methods in three classes: simulated
 tariff lookup, registration with mocked dependencies, and MockMvc API checks using
 in-memory stores and simulated tariffs. It includes success, UNRATED, duplicate,
 clean-up, health, workflow and invalid-input checks. These tests do not establish
-the behaviour of the real HTTP tariff or S3/DynamoDB adapters. The count describes
-the source suite, not a claim that a fresh run has passed. Execution reports are
-written to `target/surefire-reports/`.
+the behaviour of the real HTTP tariff or S3/DynamoDB adapters. A fresh baseline on
+1 December 2026 passed all 10 tests under Java 21 and Maven 3.9.9, with no failures,
+errors or skipped tests. The [baseline evidence](docs/baseline/2026-12-01-java21/RESULTS.md)
+records the tested source, environment, console output and Surefire reports.
+Normal local runs write reports to `target/surefire-reports/`.
 
 
 ## Requirements

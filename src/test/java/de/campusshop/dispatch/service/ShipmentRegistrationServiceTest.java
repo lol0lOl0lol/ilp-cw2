@@ -15,8 +15,12 @@ import de.campusshop.dispatch.model.Tariff;
 import de.campusshop.dispatch.repository.ManifestArchive;
 import de.campusshop.dispatch.repository.ShipmentRepository;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
@@ -67,99 +71,156 @@ class ShipmentRegistrationServiceTest {
                 new ManifestMapper(), clock);
     }
 
-    @Test
-    void registersArchivesAndIndexesAShipment() {
-        givenKnownTariffs();
-        byte[] raw = rawManifest();
+    @Nested
+    @DisplayName("C — Charge calculation and shipment totals")
+    class ChargeCalculation {
 
-        ShipmentRecord result = service.register(manifest(), raw);
+        @DisplayName("C1/C2, A2 — register, price and index a shipment")
+        @Test
+        void registersArchivesAndIndexesAShipment() {
+            givenKnownTariffs();
+            byte[] raw = rawManifest();
 
-        assertThat(UUID.fromString(result.shipmentRef()).toString()).isEqualTo(result.shipmentRef());
-        String expectedKey = "manifests/" + CARRIER + "/" + result.shipmentRef() + ".json";
-        assertThat(result.manifestNo()).isEqualTo(MANIFEST);
-        assertThat(result.carrierId()).isEqualTo(CARRIER);
-        assertThat(result.dispatchDate()).isEqualTo(DISPATCH_DATE);
-        assertThat(result.registeredAt()).isEqualTo(clock.instant());
-        assertThat(result.state()).isEqualTo(ShipmentState.REGISTERED);
-        assertThat(result.parcelCount()).isEqualTo(2);
-        assertThat(result.totalCharge()).isEqualByComparingTo("16.99");
-        assertThat(result.manifestKey()).isEqualTo(expectedKey);
-        assertThat(result.parcels()).extracting(ParcelCharge::parcelNo,
-                        ParcelCharge::tariffCode, ParcelCharge::rating)
-                .containsExactly(tuple(1, "TRF-1", Rating.RATED), tuple(2, "TRF-2", Rating.RATED));
-        assertThat(result.parcels().get(0).charge()).isEqualByComparingTo("8.25");
-        assertThat(result.parcels().get(1).charge()).isEqualByComparingTo("8.74");
+            ShipmentRecord result = service.register(manifest(), raw);
 
-        ArgumentCaptor<ShipmentItem> saved = ArgumentCaptor.forClass(ShipmentItem.class);
-        InOrder order = inOrder(shipments, archive, tariffClient);
-        order.verify(shipments).manifestExists(MANIFEST);
-        order.verify(archive).archive(eq(expectedKey), aryEq(raw));
-        order.verify(tariffClient).findTariff("TRF-1");
-        order.verify(tariffClient).findTariff("TRF-2");
-        order.verify(shipments).put(saved.capture());
-        assertThat(saved.getValue()).isEqualTo(new ShipmentItem(result.shipmentRef(), MANIFEST,
-                CARRIER, DISPATCH_DATE, clock.instant(), ShipmentState.REGISTERED, 2,
-                new BigDecimal("16.99"), expectedKey));
-        verify(archive, never()).remove(anyString());
+            assertThat(UUID.fromString(result.shipmentRef()).toString()).isEqualTo(result.shipmentRef());
+            String expectedKey = "manifests/" + CARRIER + "/" + result.shipmentRef() + ".json";
+            assertThat(result.manifestNo()).isEqualTo(MANIFEST);
+            assertThat(result.carrierId()).isEqualTo(CARRIER);
+            assertThat(result.dispatchDate()).isEqualTo(DISPATCH_DATE);
+            assertThat(result.registeredAt()).isEqualTo(clock.instant());
+            assertThat(result.state()).isEqualTo(ShipmentState.REGISTERED);
+            assertThat(result.parcelCount()).isEqualTo(2);
+            assertThat(result.totalCharge()).isEqualByComparingTo("16.99");
+            assertThat(result.manifestKey()).isEqualTo(expectedKey);
+            assertThat(result.parcels()).extracting(ParcelCharge::parcelNo,
+                            ParcelCharge::tariffCode, ParcelCharge::rating)
+                    .containsExactly(tuple(1, "TRF-1", Rating.RATED), tuple(2, "TRF-2", Rating.RATED));
+            assertThat(result.parcels().get(0).charge()).isEqualByComparingTo("8.25");
+            assertThat(result.parcels().get(1).charge()).isEqualByComparingTo("8.74");
+
+            ArgumentCaptor<ShipmentItem> saved = ArgumentCaptor.forClass(ShipmentItem.class);
+            InOrder order = inOrder(shipments, archive, tariffClient);
+            order.verify(shipments).manifestExists(MANIFEST);
+            order.verify(archive).archive(eq(expectedKey), aryEq(raw));
+            order.verify(tariffClient).findTariff("TRF-1");
+            order.verify(tariffClient).findTariff("TRF-2");
+            order.verify(shipments).put(saved.capture());
+            assertThat(saved.getValue()).isEqualTo(new ShipmentItem(result.shipmentRef(), MANIFEST,
+                    CARRIER, DISPATCH_DATE, clock.instant(), ShipmentState.REGISTERED, 2,
+                    new BigDecimal("16.99"), expectedKey));
+            verify(archive, never()).remove(anyString());
+        }
+
+        @DisplayName("C2/C3 — retain and count an unrated parcel")
+        @Test
+        void unknownTariffLeavesTheParcelUnrated() {
+            when(tariffClient.findTariff("TRF-1")).thenReturn(Optional.of(standard()));
+            when(tariffClient.findTariff("TRF-2")).thenReturn(Optional.empty());
+
+            ShipmentRecord result = service.register(manifest(), rawManifest());
+
+            assertThat(result.parcelCount()).isEqualTo(2);
+            assertThat(result.totalCharge()).isEqualByComparingTo("8.25");
+            assertThat(result.parcels()).hasSize(2);
+            assertThat(result.parcels().get(0).charge()).isEqualByComparingTo("8.25");
+            assertThat(result.parcels().get(1)).isEqualTo(new ParcelCharge(2, "TRF-2", null,
+                    new BigDecimal("0.8"), null, null, null, null, Rating.UNRATED));
+            ArgumentCaptor<ShipmentItem> saved = ArgumentCaptor.forClass(ShipmentItem.class);
+            verify(shipments).put(saved.capture());
+            assertThat(saved.getValue().parcelCount()).isEqualTo(2);
+            assertThat(saved.getValue().totalCharge()).isEqualByComparingTo("8.25");
+            verify(tariffClient).findTariff("TRF-1");
+            verify(tariffClient).findTariff("TRF-2");
+        }
+
+        // TODO: additional — ST tests appended to the original suite.
+        @DisplayName("C2/Q1 — total individually rounded parcel charges")
+        @ParameterizedTest(name = "base={0}, perKg={1}, surcharge={2}: {3} + {4} -> {5}")
+        @CsvSource({
+                "1.23, 0.010, 0.00, 1.26, 1.24, 2.50",
+                "1.23, 0.005, 0.00, 1.24, 1.23, 2.47",
+                "1.23, 0.000, 0.00, 1.23, 1.23, 2.46",
+                "1.23, 0.010, 0.10, 1.38, 1.36, 2.74"
+        })
+        void totalsIndividuallyRoundedChargesInResponseAndIndex(
+                String baseFee, String pricePerKg, String surcharge,
+                String firstCharge, String secondCharge, String expectedTotal) {
+            // The existing valid manifest has weights 2.5 and 0.8 kg.
+            // Row 1: 1.255 -> 1.26 and 1.238 -> 1.24; total 2.50, not 2.49.
+            // Row 2: 1.2425 -> 1.24 and 1.234 -> 1.23; total 2.47, not 2.48.
+            // Rows 3 and 4 check exact-cent and non-zero-surcharge aggregation.
+            for (String tariffCode : List.of("TRF-1", "TRF-2")) {
+                when(tariffClient.findTariff(tariffCode)).thenReturn(Optional.of(new Tariff(
+                        tariffCode, "Rounding test", new BigDecimal(baseFee),
+                        new BigDecimal(pricePerKg), new BigDecimal(surcharge))));
+            }
+
+            ShipmentRecord result = service.register(manifest(), rawManifest());
+
+            assertThat(result.parcelCount()).isEqualTo(2);
+            assertThat(result.parcels()).hasSize(2);
+            assertThat(result.parcels()).extracting(ParcelCharge::parcelNo, ParcelCharge::rating)
+                    .containsExactly(tuple(1, Rating.RATED), tuple(2, Rating.RATED));
+            assertThat(result.parcels().get(0).charge()).isEqualTo(new BigDecimal(firstCharge));
+            assertThat(result.parcels().get(1).charge()).isEqualTo(new BigDecimal(secondCharge));
+            assertThat(result.totalCharge()).isEqualTo(new BigDecimal(expectedTotal));
+
+            ArgumentCaptor<ShipmentItem> saved = ArgumentCaptor.forClass(ShipmentItem.class);
+            verify(shipments).put(saved.capture());
+            assertThat(saved.getValue().totalCharge()).isEqualTo(new BigDecimal(expectedTotal));
+            assertThat(saved.getValue().parcelCount()).isEqualTo(2);
+            assertThat(saved.getValue().shipmentRef()).isEqualTo(result.shipmentRef());
+        }
+
+        // TODO: C2/C3: Check an all-UNRATED shipment, including count, null fields and zero total.
     }
 
-    @Test
-    void unknownTariffLeavesTheParcelUnrated() {
-        when(tariffClient.findTariff("TRF-1")).thenReturn(Optional.of(standard()));
-        when(tariffClient.findTariff("TRF-2")).thenReturn(Optional.empty());
+    @Nested
+    @DisplayName("A — Manifest archiving and failure clean-up")
+    class ManifestArchiving {
 
-        ShipmentRecord result = service.register(manifest(), rawManifest());
+        @DisplayName("A4 — clean up the archive after a failed index write")
+        @Test
+        void failedIndexWriteRemovesTheArchivedManifest() {
+            givenKnownTariffs();
+            RuntimeException failure = new RuntimeException("index unavailable");
+            doThrow(failure).when(shipments).put(any(ShipmentItem.class));
 
-        assertThat(result.parcelCount()).isEqualTo(2);
-        assertThat(result.totalCharge()).isEqualByComparingTo("8.25");
-        assertThat(result.parcels()).hasSize(2);
-        assertThat(result.parcels().get(0).charge()).isEqualByComparingTo("8.25");
-        assertThat(result.parcels().get(1)).isEqualTo(new ParcelCharge(2, "TRF-2", null,
-                new BigDecimal("0.8"), null, null, null, null, Rating.UNRATED));
-        ArgumentCaptor<ShipmentItem> saved = ArgumentCaptor.forClass(ShipmentItem.class);
-        verify(shipments).put(saved.capture());
-        assertThat(saved.getValue().parcelCount()).isEqualTo(2);
-        assertThat(saved.getValue().totalCharge()).isEqualByComparingTo("8.25");
-        verify(tariffClient).findTariff("TRF-1");
-        verify(tariffClient).findTariff("TRF-2");
+            assertThatThrownBy(() -> service.register(manifest(), rawManifest())).isSameAs(failure);
+
+            ArgumentCaptor<String> key = ArgumentCaptor.forClass(String.class);
+            ArgumentCaptor<ShipmentItem> saved = ArgumentCaptor.forClass(ShipmentItem.class);
+            InOrder order = inOrder(archive, shipments);
+            order.verify(shipments).manifestExists(MANIFEST);
+            order.verify(archive).archive(key.capture(), aryEq(rawManifest()));
+            order.verify(shipments).put(saved.capture());
+            order.verify(archive).remove(key.getValue());
+            assertThat(key.getValue()).isEqualTo(
+                    "manifests/" + CARRIER + "/" + saved.getValue().shipmentRef() + ".json");
+        }
+
+        // TODO: A4: Check failure of archive clean-up after the index write has already failed.
+        // TODO: A2: Check that archive failure prevents pricing and index writes.
     }
 
-    @Test
-    void duplicateManifestIsRejectedBeforeAnythingIsWritten() {
-        when(shipments.manifestExists(MANIFEST)).thenReturn(true);
+    @Nested
+    @DisplayName("O — Other project requirements")
+    class OtherRequirements {
 
-        assertThatThrownBy(() -> service.register(manifest(), rawManifest()))
-                .isInstanceOf(DuplicateManifestException.class).hasMessageContaining(MANIFEST);
+        @DisplayName("O2 — reject a duplicate before writing")
+        @Test
+        void duplicateManifestIsRejectedBeforeAnythingIsWritten() {
+            when(shipments.manifestExists(MANIFEST)).thenReturn(true);
 
-        verify(shipments).manifestExists(MANIFEST);
-        verifyNoMoreInteractions(shipments);
-        verifyNoInteractions(archive, tariffClient);
+            assertThatThrownBy(() -> service.register(manifest(), rawManifest()))
+                    .isInstanceOf(DuplicateManifestException.class).hasMessageContaining(MANIFEST);
+
+            verify(shipments).manifestExists(MANIFEST);
+            verifyNoMoreInteractions(shipments);
+            verifyNoInteractions(archive, tariffClient);
+        }
     }
-
-    @Test
-    void failedIndexWriteRemovesTheArchivedManifest() {
-        givenKnownTariffs();
-        RuntimeException failure = new RuntimeException("index unavailable");
-        doThrow(failure).when(shipments).put(any(ShipmentItem.class));
-
-        assertThatThrownBy(() -> service.register(manifest(), rawManifest())).isSameAs(failure);
-
-        ArgumentCaptor<String> key = ArgumentCaptor.forClass(String.class);
-        ArgumentCaptor<ShipmentItem> saved = ArgumentCaptor.forClass(ShipmentItem.class);
-        InOrder order = inOrder(archive, shipments);
-        order.verify(shipments).manifestExists(MANIFEST);
-        order.verify(archive).archive(key.capture(), aryEq(rawManifest()));
-        order.verify(shipments).put(saved.capture());
-        order.verify(archive).remove(key.getValue());
-        assertThat(key.getValue()).isEqualTo(
-                "manifests/" + CARRIER + "/" + saved.getValue().shipmentRef() + ".json");
-    }
-
-    // TODO: additional — ST checks to add here, preserving the existing four tests.
-    // TODO: C2/Q1: Sum individually rounded charges rather than rounding only the final total.
-    // TODO: C2/C3: Check an all-UNRATED shipment, including count, null fields and zero total.
-    // TODO: A4: Check failure of archive clean-up after the index write has already failed.
-    // TODO: A2: Check that archive failure prevents pricing and index writes.
 
     private void givenKnownTariffs() {
         when(tariffClient.findTariff("TRF-1")).thenReturn(Optional.of(standard()));

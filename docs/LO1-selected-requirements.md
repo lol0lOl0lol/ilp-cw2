@@ -52,7 +52,7 @@ A successful registration should create one S3 object and one corresponding Dyna
 
 If the DynamoDB write fails after archiving, the newly archived S3 object should be removed and the request should return 500. No orphaned archive should remain after the failed registration.
 
-## Quality Requirements
+## 3. Quality Requirements
 
 ### Measurable Quality Attributes
 
@@ -64,7 +64,7 @@ Calculated parcel charges and shipment totals should match independently calcula
 
 Under the conditions defined in the [timing test plan](Q2-timing-plan.md), each measured registration, shipment-summary retrieval and raw-manifest retrieval response should complete within 100 ms. This target is selected for the Software Testing portfolio and is not a response-time requirement from the ILP CW2 specification.
 
-### 3. Qualitative Requirements
+### Qualitative Requirements
 
 #### R-Q3 — Maintainability and Testability
 

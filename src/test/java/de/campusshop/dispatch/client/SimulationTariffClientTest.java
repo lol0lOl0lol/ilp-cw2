@@ -1,9 +1,11 @@
 package de.campusshop.dispatch.client;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.DisplayName;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+@DisplayName("C — Simulated tariff test support")
 class SimulationTariffClientTest {
 
     private final SimulationTariffClient client = new SimulationTariffClient();

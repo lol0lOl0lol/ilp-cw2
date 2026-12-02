@@ -2,6 +2,7 @@ package de.campusshop.dispatch.service;
 
 import de.campusshop.dispatch.model.Tariff;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -15,6 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * and two-decimal output. Expected amounts are independently derived literals.
  * All parcel weights are positive; input validation belongs to the manifest layer.
  */
+@DisplayName("C1/Q1 — Parcel charge calculation and rounding")
 class ChargeCalculatorTest {
 
     private ChargeCalculator chargeCalculator;

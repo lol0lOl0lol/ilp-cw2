@@ -1,4 +1,6 @@
-package de.campusshop.dispatch.client;
+package de.campusshop.dispatch.unit.client;
+
+import de.campusshop.dispatch.client.*;
 
 import de.campusshop.dispatch.dto.TariffResponse;
 import de.campusshop.dispatch.mapper.ManifestMapper;

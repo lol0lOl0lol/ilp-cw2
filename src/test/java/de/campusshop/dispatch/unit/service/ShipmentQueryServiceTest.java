@@ -1,4 +1,6 @@
-package de.campusshop.dispatch.service;
+package de.campusshop.dispatch.unit.service;
+
+import de.campusshop.dispatch.service.*;
 
 import de.campusshop.dispatch.exception.ShipmentNotFoundException;
 import de.campusshop.dispatch.mapper.ManifestMapper;
@@ -68,75 +70,7 @@ class ShipmentQueryServiceTest {
         }
     }
 
-    @Nested @DisplayName("D — Deletion and partial failures")
-    class Deletion {
-        @Test
-        void removesOnlyTheIndexedArchiveAndShipmentInOrder() {
-            when(shipments.get(REF)).thenReturn(Optional.of(item()));
-            service.delete(REF);
-            var order = inOrder(shipments, archive);
-            order.verify(shipments).get(REF);
-            order.verify(archive).remove(KEY);
-            order.verify(shipments).remove(REF);
-            verifyNoMoreInteractions(shipments, archive);
-        }
-
-        @Test
-        void unknownShipmentCausesNoDeletion() {
-            when(shipments.get(REF)).thenReturn(Optional.empty());
-            assertThatThrownBy(() -> service.delete(REF)).isInstanceOf(ShipmentNotFoundException.class);
-            verify(shipments).get(REF);
-            verifyNoMoreInteractions(shipments);
-            verifyNoInteractions(archive);
-        }
-
-        @Test
-        void repeatedDeletionDoesNotDeleteAgain() {
-            when(shipments.get(REF)).thenReturn(Optional.of(item()), Optional.empty());
-            service.delete(REF);
-            assertThatThrownBy(() -> service.delete(REF)).isInstanceOf(ShipmentNotFoundException.class);
-            verify(shipments, times(2)).get(REF);
-            verify(shipments).remove(REF);
-            verify(archive).remove(KEY);
-            verifyNoMoreInteractions(shipments, archive);
-        }
-
-        @Test
-        void failedLookupDoesNotStartDeletion() {
-            RuntimeException failure = new RuntimeException("index unavailable");
-            when(shipments.get(REF)).thenThrow(failure);
-            assertThatThrownBy(() -> service.delete(REF)).isSameAs(failure);
-            verify(shipments).get(REF);
-            verifyNoMoreInteractions(shipments);
-            verifyNoInteractions(archive);
-        }
-
-        @Test
-        void failedArchiveRemovalPreventsIndexRemoval() {
-            RuntimeException failure = new RuntimeException("archive delete failed");
-            when(shipments.get(REF)).thenReturn(Optional.of(item()));
-            doThrow(failure).when(archive).remove(KEY);
-            assertThatThrownBy(() -> service.delete(REF)).isSameAs(failure);
-            verify(shipments).get(REF);
-            verify(archive).remove(KEY);
-            verifyNoMoreInteractions(shipments, archive);
-        }
-
-        @Test
-        void failedIndexRemovalIsReportedAfterArchiveRemoval() {
-            RuntimeException failure = new RuntimeException("index delete failed");
-            when(shipments.get(REF)).thenReturn(Optional.of(item()));
-            doThrow(failure).when(shipments).remove(REF);
-            assertThatThrownBy(() -> service.delete(REF)).isSameAs(failure);
-            var order = inOrder(shipments, archive);
-            order.verify(shipments).get(REF);
-            order.verify(archive).remove(KEY);
-            order.verify(shipments).remove(REF);
-            verifyNoMoreInteractions(shipments, archive);
-        }
-    }
-
-    @Nested @DisplayName("C2/D1 support — Shipment summaries")
+    @Nested @DisplayName("C2 support — Shipment summaries")
     class SummaryQueries {
         @Test
         void mapsAnExistingSummary() {

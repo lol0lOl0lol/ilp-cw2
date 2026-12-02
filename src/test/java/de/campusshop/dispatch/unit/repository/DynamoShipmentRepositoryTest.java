@@ -1,4 +1,6 @@
-package de.campusshop.dispatch.repository;
+package de.campusshop.dispatch.unit.repository;
+
+import de.campusshop.dispatch.repository.*;
 
 import de.campusshop.dispatch.config.DispatchProperties;
 import de.campusshop.dispatch.model.ShipmentItem;
@@ -71,22 +73,9 @@ class DynamoShipmentRepositoryTest {
         }
     }
 
-    @Nested @DisplayName("D — Shipment index removal")
-    class Deletion {
-        @Test
-        void deletesOnlyTheRequestedReference() {
-            repository.remove("ref");
-            var request = ArgumentCaptor.forClass(DeleteItemRequest.class);
-            verify(dynamo).deleteItem(request.capture());
-            assertThat(request.getValue().tableName()).isEqualTo(TABLE);
-            assertThat(request.getValue().key()).isEqualTo(Map.of("shipmentRef", text("ref")));
-            verifyNoMoreInteractions(dynamo);
-        }
-    }
-
-    @Nested @DisplayName("A/D — SDK failures")
+    @Nested @DisplayName("A — SDK failures")
     class Failures {
-        @ParameterizedTest @ValueSource(strings = {"write", "read", "delete"})
+        @ParameterizedTest @ValueSource(strings = {"write", "read"})
         void unexpectedFailuresPropagate(String operation) {
             var failure = DynamoDbException.builder().message("unavailable").statusCode(503).build();
             switch (operation) {
@@ -97,10 +86,6 @@ class DynamoShipmentRepositoryTest {
                 case "read" -> {
                     when(dynamo.getItem(any(GetItemRequest.class))).thenThrow(failure);
                     assertThatThrownBy(() -> repository.get("ref")).isSameAs(failure);
-                }
-                case "delete" -> {
-                    when(dynamo.deleteItem(any(DeleteItemRequest.class))).thenThrow(failure);
-                    assertThatThrownBy(() -> repository.remove("ref")).isSameAs(failure);
                 }
                 default -> throw new AssertionError(operation);
             }

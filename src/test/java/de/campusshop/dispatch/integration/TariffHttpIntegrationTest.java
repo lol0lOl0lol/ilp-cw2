@@ -1,9 +1,13 @@
-package de.campusshop.dispatch.config;
+package de.campusshop.dispatch.integration;
+
+import de.campusshop.dispatch.config.TariffClientConfig;
+import de.campusshop.dispatch.config.TariffServiceProperties;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
 import de.campusshop.dispatch.client.RestTariffClient;
 import de.campusshop.dispatch.mapper.ManifestMapper;
 import de.campusshop.dispatch.model.Tariff;
-import de.campusshop.dispatch.support.ControlledTariffServer;
+import de.campusshop.dispatch.integration.support.ControlledTariffServer;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -15,17 +19,24 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TariffHttpIntegrationTest {
     private ControlledTariffServer server;
     private RestTariffClient client;
+    private AnnotationConfigApplicationContext context;
 
     @BeforeEach
     void setUp() {
         server = new ControlledTariffServer();
-        var rest = new TariffClientConfig().tariffRestClient(RestClient.builder(),
-                new TariffServiceProperties("rest", server.baseUrl(), 250));
+        context = new AnnotationConfigApplicationContext();
+        context.registerBean(RestClient.Builder.class, () -> RestClient.builder());
+        context.registerBean(TariffServiceProperties.class,
+                () -> new TariffServiceProperties("rest", server.baseUrl(), 250));
+        context.register(TariffClientConfig.class);
+        context.refresh();
+        var rest = context.getBean(RestClient.class);
         client = new RestTariffClient(rest, new ManifestMapper());
     }
 
     @AfterEach
     void closeServer() {
+        if (context != null) context.close();
         server.close();
     }
 

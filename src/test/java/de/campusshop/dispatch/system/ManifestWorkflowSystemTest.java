@@ -1,9 +1,9 @@
-package de.campusshop.dispatch.integration;
+package de.campusshop.dispatch.system;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import de.campusshop.dispatch.model.ShipmentItem;
 import de.campusshop.dispatch.repository.*;
-import de.campusshop.dispatch.support.ControlledTariffServer;
+import de.campusshop.dispatch.integration.support.ControlledTariffServer;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,11 +25,11 @@ import java.util.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(StorageWorkflowIntegrationTest.FailureControls.class)
+@Import(ManifestWorkflowSystemTest.FailureControls.class)
 @EnabledIfEnvironmentVariable(named = "ST_INTEGRATION_AWS_ENDPOINT", matches = ".+")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@DisplayName("C/A/D — Real HTTP and LocalStack workflow")
-class StorageWorkflowIntegrationTest {
+@DisplayName("C/A — Real HTTP and LocalStack workflow")
+class ManifestWorkflowSystemTest {
     private static final String SUFFIX = UUID.randomUUID().toString().replace("-", "");
     private static final String BUCKET = "st-cad-" + SUFFIX;
     private static final String TABLE = "st-cad-" + SUFFIX;
@@ -194,84 +194,16 @@ class StorageWorkflowIntegrationTest {
         }
     }
 
-    @Nested @DisplayName("D — Physical deletion and partial failure state")
-    class Deletion {
-        @Test
-        void deletesBothStoresAndRetainsAnUnrelatedShipment() throws InterruptedException {
-            JsonNode target = register(manifest("pretty", "TRF-1", "TRF-2", "2.5", "0.8"));
-            byte[] otherRaw = manifest("unicode", "TRF-1", "TRF-2", "2.5", "0.8");
-            JsonNode other = register(otherRaw);
-            String ref = target.path("shipmentRef").asText();
-            var deleted = http.exchange("/shipments/" + ref, HttpMethod.DELETE, HttpEntity.EMPTY, byte[].class);
-            assertThat(deleted.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-            assertThat(deleted.getBody() == null || deleted.getBody().length == 0).isTrue();
-            assertThat(indexed(ref)).isEmpty();
-            assertThat(objectKeys()).containsExactly(other.path("manifestKey").asText());
-            assertThat(indexed(other.path("shipmentRef").asText())).isNotEmpty();
-            assertThat(readObject(other.path("manifestKey").asText())).containsExactly(otherRaw);
-            assertThat(http.getForEntity("/shipments/" + ref, JsonNode.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-            assertThat(http.getForEntity("/shipments/" + ref + "/manifest", JsonNode.class).getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-            // GSI updates can be eventually consistent; allow a bounded propagation interval.
-            String listing = "/carriers/" + target.path("carrierId").asText() + "/shipments";
-            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
-            ResponseEntity<JsonNode> listed;
-            do {
-                listed = http.getForEntity(listing, JsonNode.class);
-                if (listed.getStatusCode() == HttpStatus.OK && listed.getBody().isArray()
-                        && listed.getBody().isEmpty()) break;
-                Thread.sleep(25);
-            } while (System.nanoTime() < deadline);
-            assertThat(listed.getStatusCode()).isEqualTo(HttpStatus.OK);
-            assertThat(listed.getBody().isArray() && listed.getBody().isEmpty()).isTrue();
-            var repeated = http.exchange("/shipments/" + ref, HttpMethod.DELETE, HttpEntity.EMPTY, JsonNode.class);
-            assertThat(repeated.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
-            assertThat(repeated.getBody().path("errorCode").asText()).isEqualTo("SHIPMENT_NOT_FOUND");
-            assertThat(indexCount()).isEqualTo(1);
-            assertThat(objectKeys()).containsExactly(other.path("manifestKey").asText());
-            assertThat(readObject(other.path("manifestKey").asText())).containsExactly(otherRaw);
-        }
-
-        @Test
-        void reportsFailureWhenArchiveRemovalFails() {
-            JsonNode result = register(manifest("pretty", "TRF-1", "TRF-2", "2.5", "0.8"));
-            archive.failDelete = true;
-            assertInternalError(delete(result.path("shipmentRef").asText()));
-            observeDeletionState("archive removal failure", result.path("shipmentRef").asText());
-        }
-
-        @Test
-        @DisplayName("D3 — report an index deletion failure to the caller")
-        void reportsFailureWhenIndexRemovalFails() {
-            JsonNode result = register(manifest("pretty", "TRF-1", "TRF-2", "2.5", "0.8"));
-            String ref = result.path("shipmentRef").asText();
-            repository.failDelete = true;
-            assertInternalError(delete(ref));
-            observeDeletionState("index removal failure", ref);
-        }
-    }
-
     private JsonNode register(byte[] raw) {
         var result = post(raw);
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         return result.getBody();
     }
 
-    private void observeDeletionState(String stage, String ref) {
-        // Observations explain the outcome; D3 does not require atomic rollback.
-        System.out.printf("D3 %s: ref=%s, archivePresent=%s, indexPresent=%s, summaryStatus=%d, manifestStatus=%d%n",
-                stage, ref, objectKeys().contains(archive.lastKey), !indexed(ref).isEmpty(),
-                http.getForEntity("/shipments/" + ref, JsonNode.class).getStatusCode().value(),
-                http.getForEntity("/shipments/" + ref + "/manifest", JsonNode.class).getStatusCode().value());
-    }
-
     private ResponseEntity<JsonNode> post(byte[] raw) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         return http.postForEntity("/dispatch/manifests", new HttpEntity<>(raw, headers), JsonNode.class);
-    }
-
-    private ResponseEntity<JsonNode> delete(String ref) {
-        return http.exchange("/shipments/" + ref, HttpMethod.DELETE, HttpEntity.EMPTY, JsonNode.class);
     }
 
     private void assertInternalError(ResponseEntity<JsonNode> result) {

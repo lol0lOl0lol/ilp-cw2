@@ -1,4 +1,4 @@
-package de.campusshop.dispatch.controller;
+package de.campusshop.dispatch.integration;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -47,12 +47,12 @@ class ShipmentApiIntegrationTest {
     private ManifestArchive archive;
 
     @Nested
-    @DisplayName("C/A/D — Selected-requirement workflow")
+    @DisplayName("C/A — Selected-requirement workflow")
     class SelectedRequirementWorkflow {
 
-        @DisplayName("C/A/D — register, retrieve, list and delete")
+        @DisplayName("C/A — register, retrieve and list")
         @Test
-        void registerReadListAndDelete() throws Exception {
+        void registerReadAndList() throws Exception {
             String carrier = UUID.randomUUID().toString();
             String manifestNo = UUID.randomUUID().toString();
             byte[] raw = manifestJson(manifestNo, carrier).getBytes(StandardCharsets.UTF_8);
@@ -102,15 +102,6 @@ class ShipmentApiIntegrationTest {
                     .andExpect(jsonPath("$[0].shipmentRef").value(ref))
                     .andExpect(jsonPath("$[0].manifestKey").value(key));
 
-            mvc.perform(delete("/shipments/{ref}", ref)).andExpect(status().isNoContent())
-                    .andExpect(content().string(""));
-            assertThat(shipments.get(ref)).isEmpty();
-            assertThat(archive.fetch(key)).isEmpty();
-            mvc.perform(get("/shipments/{ref}", ref)).andExpect(status().isNotFound())
-                    .andExpect(jsonPath("$.errorCode").value("SHIPMENT_NOT_FOUND"));
-            mvc.perform(get("/shipments/{ref}/manifest", ref)).andExpect(status().isNotFound());
-            mvc.perform(get("/carriers/{carrier}/shipments", carrier)).andExpect(status().isOk())
-                    .andExpect(content().json("[]"));
         }
     }
 

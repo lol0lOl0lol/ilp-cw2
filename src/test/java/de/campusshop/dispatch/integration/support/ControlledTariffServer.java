@@ -1,4 +1,4 @@
-package de.campusshop.dispatch.support;
+package de.campusshop.dispatch.integration.support;
 
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;

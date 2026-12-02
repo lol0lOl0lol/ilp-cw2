@@ -1,4 +1,6 @@
-package de.campusshop.dispatch.mapper;
+package de.campusshop.dispatch.unit.mapper;
+
+import de.campusshop.dispatch.mapper.*;
 
 import de.campusshop.dispatch.dto.*;
 import de.campusshop.dispatch.model.*;

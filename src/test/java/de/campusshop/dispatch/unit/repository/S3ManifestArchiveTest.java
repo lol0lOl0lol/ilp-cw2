@@ -1,4 +1,6 @@
-package de.campusshop.dispatch.repository;
+package de.campusshop.dispatch.unit.repository;
+
+import de.campusshop.dispatch.repository.*;
 
 import de.campusshop.dispatch.config.DispatchProperties;
 import org.junit.jupiter.api.*;
@@ -80,7 +82,7 @@ class S3ManifestArchiveTest {
         }
     }
 
-    @Nested @DisplayName("D — Archive removal adapter")
+    @Nested @DisplayName("A4 — Compensating archive removal adapter")
     class Deletion {
         @Test
         void deletesOnlyTheRequestedObject() {

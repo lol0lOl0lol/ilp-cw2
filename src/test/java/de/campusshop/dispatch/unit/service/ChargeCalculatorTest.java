@@ -1,4 +1,6 @@
-package de.campusshop.dispatch.service;
+package de.campusshop.dispatch.unit.service;
+
+import de.campusshop.dispatch.service.*;
 
 import de.campusshop.dispatch.model.Tariff;
 import org.junit.jupiter.api.BeforeEach;

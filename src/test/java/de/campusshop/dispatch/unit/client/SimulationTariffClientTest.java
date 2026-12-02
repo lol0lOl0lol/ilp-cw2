@@ -1,4 +1,6 @@
-package de.campusshop.dispatch.client;
+package de.campusshop.dispatch.unit.client;
+
+import de.campusshop.dispatch.client.*;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;

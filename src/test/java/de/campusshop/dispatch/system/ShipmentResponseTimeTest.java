@@ -2,7 +2,7 @@ package de.campusshop.dispatch.system;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import de.campusshop.dispatch.support.ControlledTariffServer;
+import de.campusshop.dispatch.integration.support.ControlledTariffServer;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
@@ -36,7 +36,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @EnabledIfEnvironmentVariable(named = "ST_INTEGRATION_AWS_ENDPOINT", matches = ".+")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@DisplayName("Q2 — response times for the selected C/A/D workflow")
+@DisplayName("Q2 — response times for the selected C/A workflow")
 class ShipmentResponseTimeTest {
     private static final int WARM_UP = 5;
     private static final int SAMPLES = 30;
@@ -114,9 +114,6 @@ class ShipmentResponseTimeTest {
     @ParameterizedTest @ValueSource(ints = {1, 10})
     void originalManifestResponsesMeetTheLimit(int parcels) throws Exception { measure(Operation.MANIFEST, parcels); }
 
-    @ParameterizedTest @ValueSource(ints = {1, 10})
-    void deletionResponsesMeetTheLimit(int parcels) throws Exception { measure(Operation.DELETE, parcels); }
-
     private void measure(Operation operation, int parcelCount) throws Exception {
         String name = operation.name().toLowerCase(Locale.ROOT) + "-" + parcelCount;
         List<Sample> samples = new ArrayList<>();
@@ -130,7 +127,6 @@ class ShipmentResponseTimeTest {
                             .POST(HttpRequest.BodyPublishers.ofByteArray(raw)).build();
                     case SUMMARY -> request("/shipments/" + ref).GET().build();
                     case MANIFEST -> request("/shipments/" + ref + "/manifest").GET().build();
-                    case DELETE -> request("/shipments/" + ref).DELETE().build();
                 };
                 long start = System.nanoTime();
                 HttpResponse<byte[]> response;
@@ -157,13 +153,11 @@ class ShipmentResponseTimeTest {
                     ref = mapper.readTree(response.body()).path("shipmentRef").asText();
                 }
                 if (ref != null) {
-                    if (operation == Operation.DELETE && response.statusCode() == 204) {
-                        assertThat(client.send(request("/shipments/" + ref).GET().build(),
-                                HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(404);
-                    } else {
-                        assertThat(client.send(request("/shipments/" + ref).DELETE().build(),
-                                HttpResponse.BodyHandlers.discarding()).statusCode()).isEqualTo(204);
-                    }
+                    String key = "manifests/" + mapper.readTree(raw).path("carrier").path("carrierId").asText()
+                            + "/" + ref + ".json";
+                    s3.deleteObject(DeleteObjectRequest.builder().bucket(BUCKET).key(key).build());
+                    dynamo.deleteItem(DeleteItemRequest.builder().tableName(TABLE)
+                            .key(Map.of("shipmentRef", AttributeValue.builder().s(ref).build())).build());
                 }
             }
         } finally {
@@ -175,12 +169,10 @@ class ShipmentResponseTimeTest {
     }
 
     private void verify(Operation operation, HttpResponse<byte[]> response, byte[] raw, int count) throws IOException {
-        assertThat(response.statusCode()).isEqualTo(operation == Operation.REGISTER ? 201
-                : operation == Operation.DELETE ? 204 : 200);
+        assertThat(response.statusCode()).isEqualTo(operation == Operation.REGISTER ? 201 : 200);
         if (operation == Operation.MANIFEST) {
             assertThat(response.body()).containsExactly(raw);
-        } else if (operation == Operation.DELETE) {
-            assertThat(response.body()).isEmpty();
+
         } else {
             JsonNode result = mapper.readTree(response.body());
             assertThat(result.path("parcelCount").asInt()).isEqualTo(count);
@@ -269,6 +261,6 @@ class ShipmentResponseTimeTest {
         return GlobalSecondaryIndex.builder().indexName(name).keySchema(schema)
                 .projection(Projection.builder().projectionType(ProjectionType.ALL).build()).build();
     }
-    private enum Operation { REGISTER, SUMMARY, MANIFEST, DELETE }
+    private enum Operation { REGISTER, SUMMARY, MANIFEST }
     private record Sample(int iteration, boolean warmUp, int bytes, long nanos, int status, String outcome) { }
 }

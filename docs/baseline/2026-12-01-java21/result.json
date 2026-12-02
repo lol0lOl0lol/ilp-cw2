@@ -1,0 +1,35 @@
+{
+  "tests": 10,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "classes": [
+    {
+      "class": "de.campusshop.dispatch.client.SimulationTariffClientTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.005
+    },
+    {
+      "class": "de.campusshop.dispatch.controller.ShipmentApiIntegrationTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 3.301
+    },
+    {
+      "class": "de.campusshop.dispatch.service.ShipmentRegistrationServiceTest",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "timeSeconds": 0.542
+    }
+  ],
+  "sourceUnchanged": true,
+  "mavenExitCode": 0,
+  "dockerExitCode": 0
+}

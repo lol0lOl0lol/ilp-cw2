@@ -1,0 +1,16 @@
+[
+  "run",
+  "--rm",
+  "--name",
+  "st-cw2-baseline-20261201",
+  "--mount",
+  "type=bind,source=C:\\Users\\caagb\\Desktop\\UoE\\UoE_UG_year3\\ST\\ST_coursework\\subject\\ilp-cw2,target=/source,readonly",
+  "--mount",
+  "type=bind,source=C:\\Users\\caagb\\Desktop\\UoE\\UoE_UG_year3\\ST\\ST_coursework\\subject\\ilp-cw2\\docs\\baseline\\2026-12-01-java21,target=/evidence",
+  "--workdir",
+  "/work",
+  "--entrypoint",
+  "/bin/sh",
+  "sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e",
+  "/evidence/run-in-container.sh"
+]

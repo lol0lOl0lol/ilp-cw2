@@ -1,0 +1,211 @@
+{
+  "recordedUtc": "2026-12-01T23:43:46.376732+00:00",
+  "gitCommit": "1dd843fb2247d59e92159e96683bae26a8f030dc",
+  "gitStatusBefore": "?? docs/\n",
+  "files": [
+    {
+      "path": "pom.xml",
+      "sha256": "23388e6ba214fb21958c6e2598fb097a33216a774973cf15f9304ff35d63423f"
+    },
+    {
+      "path": "Dockerfile",
+      "sha256": "6c61c958217522404ba768987af82b20d82a150942810bf6603e78ea0f9808e7"
+    },
+    {
+      "path": "docker-compose.yml",
+      "sha256": "a7f06a5bebf909a7282af298fb6c2ef9831d9e78cf700b18a21442617bbbb93f"
+    },
+    {
+      "path": "mvnw",
+      "sha256": "02db01cc3fa5d4e8adaef1050e716841be703078d043f0314b40fad8211d4c82"
+    },
+    {
+      "path": "mvnw.cmd",
+      "sha256": "6ecc966a0172f62d5fa01089f6fa1f95e0dd5f701b325befe71631929b378841"
+    },
+    {
+      "path": ".mvn/wrapper/maven-wrapper.jar",
+      "sha256": "3d8f20ce6103913be8b52aef6d994e0c54705fb527324ceb9b835b338739c7a8"
+    },
+    {
+      "path": ".mvn/wrapper/maven-wrapper.properties",
+      "sha256": "5537c380799ac68220f048657c754e38c332c776a2dcd4171df1ec96177c8572"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/client/RestTariffClient.java",
+      "sha256": "ca185b853594396de1521e806d04cfb256fc4377d94467231704d6e7ebf57c26"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/client/SimulationTariffClient.java",
+      "sha256": "2e4592a85be222e4fe6b6e6f8ba2985f07a20fcaeb8c1cb0e5a51f8d6bf8c441"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/client/TariffClient.java",
+      "sha256": "96a8bd21733205304da8c1233b415bd6af90313a210097ce99e4c57acd15c1d3"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/config/AwsClientsConfig.java",
+      "sha256": "18bf92f30e209d76cc63a791b5a18d3d3c7137fe81d18404f892e1f92621a26f"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/config/ClockConfig.java",
+      "sha256": "e4956d3bbc5fd160c3af29a6f424b986997a555666b1b28d9caf2c4b05782304"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/config/DispatchProperties.java",
+      "sha256": "6151139776315185c81e4edeba6d60a49fcec47df943a138b0bcfa6824a1be06"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/config/TariffClientConfig.java",
+      "sha256": "4020322e20d340448eee4605c804da2be41aca6d03bc2f7ac4bab0af1ab80090"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/config/TariffServiceProperties.java",
+      "sha256": "b1d994fb344044b07475e0c2d12d806eb503141d3d11d3a222a7fb7d7b9e845a"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/controller/ManifestController.java",
+      "sha256": "557aaec1c1d67649cea8ca8c4df3f911909be07dae5dc9fc63837ffceff197a1"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/controller/ProblemReportAdvice.java",
+      "sha256": "3fbfcbc1ba013f541e023f45ac18a7352cf2dab9fe62ce67450c7a31910fee18"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/controller/ShipmentController.java",
+      "sha256": "0693ab4856705aa34dc59b6afed08093d33803c87c79454c8bab843927332ffe"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/DispatchApplication.java",
+      "sha256": "c43ff8568345bd397ad5620b78648c8121c847af550309ad5fdaf44e7b2b35a3"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/dto/CarrierDto.java",
+      "sha256": "78867ac939767a2ba0ec3899986a0f6e03cf191c5a4c5fa48522fb797339e9b2"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/dto/DispatchManifest.java",
+      "sha256": "e6c455e40935c2c233cbe667ae18d747d846c9666de1237a4456ab4fa5d57b97"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/dto/ParcelCharge.java",
+      "sha256": "7fd331b2a446b2407905ef82ce55281862548795471d6d716b0eba9c11a817eb"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/dto/ParcelDto.java",
+      "sha256": "e64c38083d209610031476fe195be5a8cdf9de73e96e59ea8cbbcbbc722cbc99"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/dto/ProblemReport.java",
+      "sha256": "018904d52c98724d14199cac71859c240b604a2949a9cbd38e1b937e6ce0a1dd"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/dto/ShipmentRecord.java",
+      "sha256": "3fcb7dd9257bd86f0c391627b3ee172080e6b99ae9d01436d1389332341521ac"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/dto/ShipmentSummary.java",
+      "sha256": "722b3d90e79cf1d2caaf6484e1635303e6165e916f0292c3027dbe597841cf7d"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/dto/TariffResponse.java",
+      "sha256": "18934efbcde9181bc30951d61e50bacf12cc06892c4e7435f6798ad8b693c31e"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/exception/DuplicateManifestException.java",
+      "sha256": "1918630e3414e2ae7f18399fbfa3206d1003142a3cd45adb5e638afc14638db3"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/exception/ManifestValidationException.java",
+      "sha256": "0147e2cb429288c46e63331e1244ef1df1f5b1367861ba8c45cb59c05c593e30"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/exception/ShipmentNotFoundException.java",
+      "sha256": "8d3259f8ca587836b6a9878e0dd030a1a9dd219d5c88350a57d6093865f09085"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/mapper/ManifestMapper.java",
+      "sha256": "b5755f607054d6b6f343e6b3525852d71b15c9fd2a253ad22ac2699860a5df6b"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/model/RatedParcel.java",
+      "sha256": "b71a0c8231b7e8568186b31d307b11c6263d599604e71907292eb9e567c24ef5"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/model/Rating.java",
+      "sha256": "ff119e15dab495fd304e010d932fc0e453c7a116d2e08247fffdaeb0ffe12dbf"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/model/ShipmentItem.java",
+      "sha256": "cb8253bf6f4630b1ac2283e6130737f2c1d276df6afea794fda54847d3867dce"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/model/ShipmentState.java",
+      "sha256": "d7bf989c19e0f11d1b4e85ac2fbdb76d037ab1f461fd197685e84fb6a8c5a163"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/model/Tariff.java",
+      "sha256": "e5c764bd9cdf4aa8a6b8c1dd199920fec9c600fe3d5b745a2dc3d41a02d3ec3b"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/repository/DynamoShipmentRepository.java",
+      "sha256": "db3abc72619e2cc30c64a62dfd45ed17865b16659431cc5819bc9e507a905560"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/repository/InMemoryManifestArchive.java",
+      "sha256": "52da93d2de3db8cfcdb77c2ef3d7b65ef562135e020bf14e2f217db610b372f1"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/repository/InMemoryShipmentRepository.java",
+      "sha256": "33afefda77b82f2ddfd5311ef9b707f35c8a0e6446a155a9dea89a48a66c3265"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/repository/ManifestArchive.java",
+      "sha256": "535cccbe59c5b8269c6000fc896331431a2559a609986cb3be9e6ae131a2982c"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/repository/ManifestKeys.java",
+      "sha256": "aa46817d3db87e0f7e357e6c1c715f3bfed088674de9d28e95dcb9eaf19b00da"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/repository/S3ManifestArchive.java",
+      "sha256": "f8b936b73f70a96e4e9834da06d8efcd45070759f0acdc767e94f706a17e8659"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/repository/ShipmentRepository.java",
+      "sha256": "867a8938652d739f520463f0f4d91ee03c4544968fb5ced7d113e379121327de"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/service/ChargeCalculator.java",
+      "sha256": "740ecd8055ea6eeec93fcb320202c8dcbf4b7f7f503b42ea1ce7209edc484a6a"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/service/ManifestReader.java",
+      "sha256": "f913588fbecf8afad7d83594b3d40d87d45ecae057901bd929f8c18e72cf0dbb"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/service/ShipmentQueryService.java",
+      "sha256": "ca7b1173e6aa293a4639967898c5731418db6657f3d3d030266f18ccf2c1a4f1"
+    },
+    {
+      "path": "src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java",
+      "sha256": "620cf97285c3c36f9a8805920eab5026e66c7a96c723cda8e791b6622ffeea00"
+    },
+    {
+      "path": "src/main/resources/application.yml",
+      "sha256": "4194cb9df9196d431d8c465d6c418ba71d0dbac6ab6ba05e20c3a1a06fa4ed52"
+    },
+    {
+      "path": "src/test/java/de/campusshop/dispatch/client/SimulationTariffClientTest.java",
+      "sha256": "f7a2a7bec15a2dcf5ab20c0623812817993454dac6d7d3784ef019dddf32502c"
+    },
+    {
+      "path": "src/test/java/de/campusshop/dispatch/controller/ShipmentApiIntegrationTest.java",
+      "sha256": "de71074fa81bb9497aee000394e676c55bee33757ff0e47e19519d31a2bbe09d"
+    },
+    {
+      "path": "src/test/java/de/campusshop/dispatch/service/ShipmentRegistrationServiceTest.java",
+      "sha256": "e53089287ffad21281050589650c8de0ab0cfaec92eeef3d2b8d37538a61d112"
+    }
+  ]
+}

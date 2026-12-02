@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: de.campusshop.dispatch.service.ChargeCalculatorTest
+-------------------------------------------------------------------------------
+Tests run: 20, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.076 s -- in de.campusshop.dispatch.service.ChargeCalculatorTest

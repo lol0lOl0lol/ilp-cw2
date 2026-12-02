@@ -1,0 +1,25 @@
+{
+  "tests": 4,
+  "failures": 2,
+  "errors": 0,
+  "skipped": 0,
+  "changedSourceFiles": [],
+  "cases": [
+    {
+      "name": "calculatesChargeWithFuelSurcharge",
+      "status": "passed"
+    },
+    {
+      "name": "calculatesChargeRoundingDown",
+      "status": "passed"
+    },
+    {
+      "name": "calculatesChargeRoundingUp",
+      "status": "failed"
+    },
+    {
+      "name": "calculateChargeWithOnlyBaseFee",
+      "status": "failed"
+    }
+  ]
+}

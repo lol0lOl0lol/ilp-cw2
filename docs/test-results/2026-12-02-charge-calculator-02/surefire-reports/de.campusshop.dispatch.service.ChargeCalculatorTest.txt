@@ -1,0 +1,24 @@
+-------------------------------------------------------------------------------
+Test set: de.campusshop.dispatch.service.ChargeCalculatorTest
+-------------------------------------------------------------------------------
+Tests run: 4, Failures: 2, Errors: 0, Skipped: 0, Time elapsed: 0.089 s <<< FAILURE! -- in de.campusshop.dispatch.service.ChargeCalculatorTest
+de.campusshop.dispatch.service.ChargeCalculatorTest.calculatesChargeRoundingUp -- Time elapsed: 0.010 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 4.5
+ but was: 4.50
+	at de.campusshop.dispatch.service.ChargeCalculatorTest.calculatesChargeRoundingUp(ChargeCalculatorTest.java:76)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+de.campusshop.dispatch.service.ChargeCalculatorTest.calculateChargeWithOnlyBaseFee -- Time elapsed: 0.004 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: 4.5
+ but was: 4.50
+	at de.campusshop.dispatch.service.ChargeCalculatorTest.calculateChargeWithOnlyBaseFee(ChargeCalculatorTest.java:42)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+

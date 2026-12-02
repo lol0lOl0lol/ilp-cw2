@@ -155,6 +155,12 @@ class ShipmentRegistrationServiceTest {
                 "manifests/" + CARRIER + "/" + saved.getValue().shipmentRef() + ".json");
     }
 
+    // TODO: additional — ST checks to add here, preserving the existing four tests.
+    // TODO: C2/Q1: Sum individually rounded charges rather than rounding only the final total.
+    // TODO: C2/C3: Check an all-UNRATED shipment, including count, null fields and zero total.
+    // TODO: A4: Check failure of archive clean-up after the index write has already failed.
+    // TODO: A2: Check that archive failure prevents pricing and index writes.
+
     private void givenKnownTariffs() {
         when(tariffClient.findTariff("TRF-1")).thenReturn(Optional.of(standard()));
         when(tariffClient.findTariff("TRF-2")).thenReturn(Optional.of(new Tariff("TRF-2", "Express",

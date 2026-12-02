@@ -1,6 +1,6 @@
 # LO1 Selected Requirements
 
-## Shipment Charge Calculation
+## 1. Shipment Charge Calculation
 
 ### Brief Data Structure Descriptions
 
@@ -26,7 +26,7 @@ The total charge of a shipment is the sum of each `RATED` parcel's parcel charge
 
 Parcels that don't have a calculated charge because their `Tariff` is unavailable will be marked as `UNRATED`. This can occur if a tariff is unknown, or the tariff request encounters an HTTP error or timeout. Registration should continue. The parcel number, tariff code and weight should be retained, while `serviceName`, `baseFee`, `pricePerKg`, `fuelSurchargeRate` and `charge` should be `null`.
 
-## Raw Manifest Archiving and Retrieval
+## 2. Raw Manifest Archiving and Retrieval
 
 ### Brief Data Structure Descriptions
 
@@ -64,7 +64,7 @@ Calculated parcel charges and shipment totals should match independently calcula
 
 Under the conditions defined in the [timing test plan](Q2-timing-plan.md), each measured registration, shipment-summary retrieval and raw-manifest retrieval response should complete within 100 ms. This target is selected for the Software Testing portfolio and is not a response-time requirement from the ILP CW2 specification.
 
-### Qualitative Requirements
+### 3. Qualitative Requirements
 
 #### R-Q3 — Maintainability and Testability
 

@@ -1,6 +1,6 @@
 # LO2 test plan
 
-Created: 1 December 2026. Updated: 2 December 2026. Status: C-T1 and C-T2 implemented and passed; remaining ST groups planned.
+Created: 1 December 2026. Updated: 2 December 2026. Status: functional/timing source and coverage collection implemented; formal selected-test reruns and structural gap review pending. Non-baseline trial records were cleared. Q3 source inspection is recorded separately.
 
 This plan applies to the Software Testing working copy of the completed ILP CW2
 project. Requirement IDs refer to the [README catalogue](../README.md#requirements).
@@ -16,6 +16,23 @@ The selected scope is charge calculation, raw-manifest archiving and shipment
 deletion, together with Q1–Q3. Other requirements may support these workflows but
 are not separate areas for focused evaluation.
 
+Following the user's scope clarification, further additions must concern C, A or
+D (or the already selected quality attributes). Original baseline O-area tests
+are retained. On 2 December, the additional standalone carrier-list unit tests
+and repository duplicate-query tests were removed to keep the selected scope.
+Summary retrieval checks remain as support for charge visibility and deletion;
+D1 still checks that deleted shipments disappear from carrier listings. No new
+O tests were added during the integration phase.
+
+On 2 December the user chose to retain business implementation issues for
+portfolio analysis, remove all non-baseline trial records, and rerun the tests
+individually before citing final results. Test oracles must follow requirements:
+A4 asserts no residual archive after a failed registration, including compensation
+failure. A residual object must produce a real test failure, not a green
+characterisation result. D3 checks the required failure response; residual state
+is recorded as an observation because atomic rollback is not specified.
+Test/scaffolding defects must still be corrected. No business repair is planned.
+
 Prioritise monetary and evidence integrity, then failure handling and component
 interactions. Incorrect charges affect financial records; changed or orphaned
 manifests compromise the evidence; incomplete deletion can leave inconsistent
@@ -28,43 +45,48 @@ archive and index state. Timing and qualitative checks remain part of the plan.
   errors or skipped tests. Source/build hashes were unchanged after execution.
 - Existing tests cover simulated tariffs, registration with mocked dependencies,
   and an in-process API workflow with in-memory stores.
-- The existing automated suite does not exercise the real HTTP tariff client or
-  S3/DynamoDB adapters.
+- At baseline, the existing automated suite did not exercise the real HTTP tariff
+  client or S3/DynamoDB adapters; the additional test source now targets them.
 - The baseline used Eclipse Temurin OpenJDK 21.0.7 and Maven 3.9.9 in an isolated
   Docker container. The directly checked host JDK is Microsoft OpenJDK 25.0.4.1;
   it was not used for this baseline. Image identity and environment are recorded
   with the reports.
-- The Maven Wrapper specifies Maven 3.9.9. Structural coverage collection is not
-  yet configured.
+- The Maven Wrapper specifies Maven 3.9.9. Structural coverage collection is now
+  configured in the ST `coverage` profile; numerical results remain unmeasured.
 - The user reports completing the LO2 quiz. Its pass status and score have not
   been recorded here.
 
 ### Planned checks
 
-B0, C-T1 and C-T2 are **executed and passed**. The other ST groups remain **planned**. The IDs
-identify groups of checks, not a promised count of test methods. Final test names
-and execution reports will be linked after implementation.
+Only B0 has a retained execution report. Additional test source is implemented,
+but this revised test set has not been formally rerun. Earlier trial reports and
+all references to their pass totals have been removed at the user's request.
+No previous green total should be presented as the result of the revised tests.
 
-Implemented tests are organised by requirement groups using JUnit `@Nested`
-where a class spans multiple areas, and `@DisplayName` for requirement labels.
-Q attributes remain cross-cutting, and the combined API workflow retains its
-C/A/D scope. The [post-grouping run](test-results/2026-12-02-requirement-groups/RESULTS.md)
-passed the same 34 cases; historical report paths are retained.
+Tests use JUnit @Nested and display names to group requirements. Q attributes
+are cross-cutting; the combined API workflow retains its C/A/D scope. The total
+number of cases is an outcome of test discovery and parameter rows, not a target
+or configured limit.
+
+Future runs should select one class, requirement group or method explicitly,
+record source hashes and environment, and retain genuine failures. Source equality
+alone does not guarantee identical results: timing, scheduling, external service
+behaviour and shared state can affect execution.
 
 | Plan ID | Requirements | Priority and approach | Preconditions and independent expected result |
 | --- | --- | --- | --- |
 | B0 | Existing suite | Completed: baseline established | Java 21 / Maven 3.9.9; 10 passed, 0 failures/errors/skipped. See the linked baseline report for source identity, environment and raw results. |
-| C-T1 | C1, Q1 | High: implemented and passed | 20 executed cases in `ChargeCalculatorTest` check the formula, HALF_UP boundaries, zero surcharge, decimal scale and rounding order. See the linked execution evidence below. |
-| C-T2 | C2, Q1 | High: implemented and passed | Four parameterised service cases distinguish per-parcel rounding from final-sum rounding and check response totals/counts and repository write arguments. See execution evidence below. |
-| C-T3 | C2–C3 | High: rated/unrated partitions | Control `TariffClient` results; check mixed and all-unrated shipments, parcel counts, null fields and totals. |
-| C-T4 | C1, C3 | High: component integration | Real `RestTariffClient` and mapper with a controlled HTTP service; check 200, 404, 5xx and timeout behaviour without calling a real external tariff provider. |
-| A-T1 | A1, A3, Q1 | High: functional and API tests | Preserve original UTF-8 input with whitespace and extra fields; compare retrieved bytes directly with that input. |
-| A-T2 | A2–A3 | High: storage integration | Real storage repositories and AWS SDK clients connected to LocalStack, with controlled tariffs; check object key, content type, bytes and the corresponding shipment index. |
-| A-T3 | A4 | High: failed-write and compensation paths | Make the index write fail after archiving; check the error and clean-up. Call verification supports the isolated service test; a storage check is needed to establish physical removal. Also investigate failure of the clean-up itself. |
-| D-T1 | D1–D2 | High: unit and API workflow tests | Seed a shipment and an unrelated shipment; check successful deletion, unknown/repeated deletion, archive and index absence, and preservation of unrelated data. |
-| D-T2 | D3 | High: failure paths and branch testing | Fail archive removal and index removal separately; check reported failure, subsequent calls and residual state. Do not assume that a 500 response implies rollback. |
-| Q-T1 | Q2 | After the functional baseline: timing tests | Fix the local HTTP workload, input sizes, load, warm-up, tariff/storage modes and timing boundaries before execution; retain raw samples and report compliance with the 100 ms requirement. |
-| Q-T2 | Q3 | Throughout: inspection and isolated tests | Review responsibility and dependency boundaries, record findings, and demonstrate replacement of tariff/storage dependencies. |
+| C-T1 | C1, Q1 | Implemented; formal rerun pending | Formula, decimal scale, rounding boundaries and rounding order using independent expected amounts. |
+| C-T2 | C2, Q1 | Implemented; formal rerun pending | Check per-parcel rounding, response totals/counts and repository write arguments. |
+| C-T3 | C2–C3 | Implemented; formal rerun pending | Mixed and all-unrated shipments, null fields, counts and totals. |
+| C-T4 | C1, C3 | Implemented; formal rerun pending | Real client/configuration/mapper with actual controlled HTTP responses and a delayed response. |
+| A-T1 | A1, A3, Q1 | Implemented; formal rerun pending | Compact, pretty and Unicode/extra-field manifests compared byte-for-byte through S3 and HTTP. |
+| A-T2 | A2–A3 | Implemented; formal rerun pending | Check physical object/item, object key/content type and index pointer. |
+| A-T3 | A4 | Implemented; formal rerun pending | Both normal compensation and failed compensation must leave no orphan under the stated A4 requirement. A failing assertion is retained for analysis; no expected-failure suppression is used. |
+| D-T1 | D1–D2 | Implemented; formal rerun pending | Successful deletion clears both stores; retrieval/listing and unrelated data are checked. |
+| D-T2 | D3 | Implemented; formal rerun pending | Assert 500/INTERNAL_ERROR for controlled deletion failures; record store state and retrieval responses without adding an atomic-rollback requirement. |
+| Q-T1 | Q2 | Implemented; formal run pending | [Timing plan](Q2-timing-plan.md): four C/A/D HTTP operations, 1/10 parcels, 5 warm-ups and 30 measured responses per workload; each measured response must be valid and <= 100 ms. |
+| Q-T2 | Q3 | Inspection recorded; execution corroboration pending | [Inspection](Q3-inspection.md) records dependency/responsibility boundaries, I4/I5 issues and limitations; isolated test reruns will corroborate replaceability. |
 
 For C-T1, a candidate fixture is `baseFee = 1.23`, `pricePerKg = 0.01`, and
 `fuelSurchargeRate = 0`, with weights `0.4`, `0.5` and `0.6`. The unrounded charges
@@ -72,20 +94,12 @@ are `1.234`, `1.235` and `1.236`; expected rounded charges are `1.23`, `1.24` an
 `1.24`. Two parcels at weight `0.5` should total `2.48`, exercising C-T2.
 These expectations are derived from the specification, not from the calculator.
 
-C-T1 [execution evidence](test-results/2026-12-02-charge-calculator-complete/RESULTS.md):
-20 calculator cases passed, alongside all 10 existing tests. The suite checks
-numeric results and two-decimal scale using positive weights. Earlier failed
-assertions and their test-design corrections are retained in the review reports.
-
-C-T2 [execution evidence](test-results/2026-12-02-shipment-totals/RESULTS.md):
-four new aggregation cases passed, and the full suite passed 34 cases. Totals and
-counts were checked in the response and captured repository write; real DynamoDB
-persistence remains a separate integration check.
-
 For structural testing, identify relevant branches in the selected calculation,
 registration, query, mapping and adapter logic. Map tests to those branches and
-record uncovered cases. Coverage scope and numerical targets must be justified
-before interpreting results; coverage does not establish absence of faults.
+record uncovered cases. The [structural plan](structural-coverage-plan.md) fixes
+seven reporting classes and a relevant-branch review target before measurement;
+coverage does not establish absence of faults. Coverage and timing use separate
+run modes. Test failures remain failures even when a coverage report is generated.
 
 ## 2. Instrumentation and scaffolding
 

@@ -16,9 +16,9 @@ below.
 
 ## Use of AI
 
-AI assistance is used to support additional testing activities for the Software
-Testing coursework, beyond the original ILP CW2 requirements, and to improve the
-fluency and precision of written explanations.
+AI assistance is used to develop and review tests and supporting documentation
+for the Software Testing portfolio, and to improve the fluency and precision of
+written explanations.
 AI will not be used to write or modify code for submission to ILP coursework.
 
 ## Dependencies and environment
@@ -55,19 +55,35 @@ Test-specific tools are described under [Testing tools](#testing-tools).
 | JUnit 5 | Defines and runs automated tests through Maven Surefire. |
 | Mockito | Replaces collaborating components with controllable mocks, simulates dependency failures and verifies interactions. |
 | MockMvc | Exercises Spring MVC request handling in-process and checks response status, headers and content without starting an HTTP server. |
-| LocalStack | Emulates Amazon S3 and DynamoDB for local storage integration testing; configured in Docker Compose for the planned ST integration tests. |
+| LocalStack | Emulates Amazon S3 and DynamoDB; the selected-test runner starts a dedicated instance for integration and timing checks. |
+| JaCoCo | Collects line and branch execution data for the seven classes defined in the structural coverage plan; enabled only by the ST `coverage` profile. |
 
 JUnit 5, Mockito and MockMvc are supplied through `spring-boot-starter-test`.
 
-The existing suite contains 10 active test methods in three classes: simulated
-tariff lookup, registration with mocked dependencies, and MockMvc API checks using
-in-memory stores and simulated tariffs. It includes success, UNRATED, duplicate,
-clean-up, health, workflow and invalid-input checks. These tests do not establish
-the behaviour of the real HTTP tariff or S3/DynamoDB adapters. A fresh baseline on
-1 December 2026 passed all 10 tests under Java 21 and Maven 3.9.9, with no failures,
-errors or skipped tests. The [baseline evidence](docs/baseline/2026-12-01-java21/RESULTS.md)
-records the tested source, environment, console output and Surefire reports.
-Normal local runs write reports to `target/surefire-reports/`.
+The [original baseline](docs/baseline/2026-12-01-java21/RESULTS.md) passed 10 tests.
+Additional C/A/D test source is implemented. Non-baseline trial records have been
+cleared; formal selected-test reruns are pending, so no current all-pass total is
+claimed. A4 uses the no-orphan requirement as its oracle and must fail if an
+archive remains. D3 tests the required error response and records residual state
+without imposing an unspecified rollback requirement.
+
+Unit tests use mocked HTTP/SDK dependencies; integration tests use actual HTTP
+and LocalStack. LocalStack tests require `ST_INTEGRATION_AWS_ENDPOINT`; otherwise
+the storage class is skipped. [The host runner](docs/run-cad-integration.ps1)
+requires an explicit `TestSelector` and a fresh evidence directory under
+`docs/test-results/`. Unit tests can be selected with `mvn -Dtest=ClassName test`.
+The runner accepts `-RunMode functional`, `coverage` or `timing`; timing and
+coverage must run separately. Timing-tagged tests are excluded from ordinary
+runs and selected through the `timing` profile. Coverage reports are generated
+even after failing assertions, without hiding the failed test status.
+
+The [response-time plan](docs/Q2-timing-plan.md) defines four HTTP operations,
+1/10-parcel inputs and the 100 ms per-response criterion. The
+[structural plan](docs/structural-coverage-plan.md) fixes reporting scope and
+review criteria. The [Q3 source inspection](docs/Q3-inspection.md) records design
+strengths, consistency findings and review limitations. Timing/coverage code is
+implemented; numerical results and formal test reruns remain pending.
+
 
 
 ## Requirements

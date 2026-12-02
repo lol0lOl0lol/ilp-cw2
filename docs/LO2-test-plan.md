@@ -1,6 +1,6 @@
 # LO2 test plan
 
-Date: 1 December 2026. Status: initial plan, before the new ST tests are implemented.
+Created: 1 December 2026. Updated: 2 December 2026. Status: C-T1 and C-T2 implemented and passed; remaining ST groups planned.
 
 This plan applies to the Software Testing working copy of the completed ILP CW2
 project. Requirement IDs refer to the [README catalogue](../README.md#requirements).
@@ -41,15 +41,21 @@ archive and index state. Timing and qualitative checks remain part of the plan.
 
 ### Planned checks
 
-B0 is **executed and passed**. The new ST groups remain **planned**. The IDs
+B0, C-T1 and C-T2 are **executed and passed**. The other ST groups remain **planned**. The IDs
 identify groups of checks, not a promised count of test methods. Final test names
 and execution reports will be linked after implementation.
+
+Implemented tests are organised by requirement groups using JUnit `@Nested`
+where a class spans multiple areas, and `@DisplayName` for requirement labels.
+Q attributes remain cross-cutting, and the combined API workflow retains its
+C/A/D scope. The [post-grouping run](test-results/2026-12-02-requirement-groups/RESULTS.md)
+passed the same 34 cases; historical report paths are retained.
 
 | Plan ID | Requirements | Priority and approach | Preconditions and independent expected result |
 | --- | --- | --- | --- |
 | B0 | Existing suite | Completed: baseline established | Java 21 / Maven 3.9.9; 10 passed, 0 failures/errors/skipped. See the linked baseline report for source identity, environment and raw results. |
-| C-T1 | C1, Q1 | High: unit tests using partitions and boundary values | Supply fixed tariffs directly to `ChargeCalculator`; independently derive charges below, at and above a rounding boundary. |
-| C-T2 | C2, Q1 | High: unit tests of totals | Use multiple parcels whose per-parcel rounding differs from rounding only the final sum; check the total against the sum of independently rounded amounts. |
+| C-T1 | C1, Q1 | High: implemented and passed | 20 executed cases in `ChargeCalculatorTest` check the formula, HALF_UP boundaries, zero surcharge, decimal scale and rounding order. See the linked execution evidence below. |
+| C-T2 | C2, Q1 | High: implemented and passed | Four parameterised service cases distinguish per-parcel rounding from final-sum rounding and check response totals/counts and repository write arguments. See execution evidence below. |
 | C-T3 | C2–C3 | High: rated/unrated partitions | Control `TariffClient` results; check mixed and all-unrated shipments, parcel counts, null fields and totals. |
 | C-T4 | C1, C3 | High: component integration | Real `RestTariffClient` and mapper with a controlled HTTP service; check 200, 404, 5xx and timeout behaviour without calling a real external tariff provider. |
 | A-T1 | A1, A3, Q1 | High: functional and API tests | Preserve original UTF-8 input with whitespace and extra fields; compare retrieved bytes directly with that input. |
@@ -65,6 +71,16 @@ For C-T1, a candidate fixture is `baseFee = 1.23`, `pricePerKg = 0.01`, and
 are `1.234`, `1.235` and `1.236`; expected rounded charges are `1.23`, `1.24` and
 `1.24`. Two parcels at weight `0.5` should total `2.48`, exercising C-T2.
 These expectations are derived from the specification, not from the calculator.
+
+C-T1 [execution evidence](test-results/2026-12-02-charge-calculator-complete/RESULTS.md):
+20 calculator cases passed, alongside all 10 existing tests. The suite checks
+numeric results and two-decimal scale using positive weights. Earlier failed
+assertions and their test-design corrections are retained in the review reports.
+
+C-T2 [execution evidence](test-results/2026-12-02-shipment-totals/RESULTS.md):
+four new aggregation cases passed, and the full suite passed 34 cases. Totals and
+counts were checked in the response and captured repository write; real DynamoDB
+persistence remains a separate integration check.
 
 For structural testing, identify relevant branches in the selected calculation,
 registration, query, mapping and adapter logic. Map tests to those branches and

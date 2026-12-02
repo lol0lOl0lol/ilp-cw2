@@ -173,7 +173,27 @@ class ShipmentRegistrationServiceTest {
             assertThat(saved.getValue().shipmentRef()).isEqualTo(result.shipmentRef());
         }
 
-        // TODO: C2/C3: Check an all-UNRATED shipment, including count, null fields and zero total.
+        @Test
+        @DisplayName("C2/C3 — retain all parcels when every tariff is unknown")
+        void registersAnEntirelyUnratedShipmentWithZeroTotal() {
+            when(tariffClient.findTariff(anyString())).thenReturn(Optional.empty());
+
+            ShipmentRecord result = service.register(manifest(), rawManifest());
+
+            assertThat(result.parcelCount()).isEqualTo(2);
+            assertThat(result.totalCharge()).isEqualByComparingTo("0");
+            assertThat(result.parcels()).containsExactly(
+                    new ParcelCharge(1, "TRF-1", null, new BigDecimal("2.5"),
+                            null, null, null, null, Rating.UNRATED),
+                    new ParcelCharge(2, "TRF-2", null, new BigDecimal("0.8"),
+                            null, null, null, null, Rating.UNRATED));
+            ArgumentCaptor<ShipmentItem> saved = ArgumentCaptor.forClass(ShipmentItem.class);
+            verify(shipments).put(saved.capture());
+            assertThat(saved.getValue().parcelCount()).isEqualTo(2);
+            assertThat(saved.getValue().totalCharge()).isEqualByComparingTo("0");
+            verify(archive).archive(eq(result.manifestKey()), aryEq(rawManifest()));
+            verify(archive, never()).remove(anyString());
+        }
     }
 
     @Nested
@@ -200,8 +220,40 @@ class ShipmentRegistrationServiceTest {
                     "manifests/" + CARRIER + "/" + saved.getValue().shipmentRef() + ".json");
         }
 
-        // TODO: A4: Check failure of archive clean-up after the index write has already failed.
-        // TODO: A2: Check that archive failure prevents pricing and index writes.
+        // TODO: additional — ST failure-path tests appended to the original suite.
+        @Test
+        @DisplayName("A4 — preserve the index error when archive clean-up also fails")
+        void preservesBothFailuresWhenCleanUpFails() {
+            givenKnownTariffs();
+            RuntimeException indexFailure = new RuntimeException("index unavailable");
+            RuntimeException cleanUpFailure = new RuntimeException("archive clean-up failed");
+            doThrow(indexFailure).when(shipments).put(any(ShipmentItem.class));
+            doThrow(cleanUpFailure).when(archive).remove(anyString());
+
+            assertThatThrownBy(() -> service.register(manifest(), rawManifest()))
+                    .isSameAs(indexFailure)
+                    .satisfies(error -> assertThat(error.getSuppressed()).containsExactly(cleanUpFailure));
+            ArgumentCaptor<String> key = ArgumentCaptor.forClass(String.class);
+            var order = inOrder(archive, shipments);
+            order.verify(shipments).manifestExists(MANIFEST);
+            order.verify(archive).archive(key.capture(), aryEq(rawManifest()));
+            order.verify(shipments).put(any(ShipmentItem.class));
+            order.verify(archive).remove(key.getValue());
+        }
+
+        @Test
+        @DisplayName("A2 — archive failure prevents pricing and index writes")
+        void archiveFailureStopsRegistrationBeforePricing() {
+            RuntimeException failure = new RuntimeException("archive unavailable");
+            doThrow(failure).when(archive).archive(anyString(), any(byte[].class));
+
+            assertThatThrownBy(() -> service.register(manifest(), rawManifest())).isSameAs(failure);
+            verify(shipments).manifestExists(MANIFEST);
+            verifyNoMoreInteractions(shipments);
+            verifyNoInteractions(tariffClient);
+            verify(archive).archive(anyString(), aryEq(rawManifest()));
+            verifyNoMoreInteractions(archive);
+        }
     }
 
     @Nested

@@ -82,7 +82,7 @@ authoritative source. ST quality targets are identified separately below.
 - **Calculation:** parcel charges, shipment totals and `UNRATED` handling.
 - **Archiving:** unchanged raw manifests, retrieval and failed-write clean-up.
 
-The [selected requirements](docs/selected-requirements.md) define these behaviours
+The [selected requirements](docs/LO1-selected-requirements.md) define these behaviours
 and the monetary accuracy, byte fidelity, response-time and qualitative criteria.
 The shorter IDs used in tests/plans (`C1`–`C3`, `A1`–`A4`, `Q1`–`Q3`) correspond
 to the document's `R-C1`–`R-C3`, `R-A1`–`R-A4`, `R-Q1`–`R-Q3`.

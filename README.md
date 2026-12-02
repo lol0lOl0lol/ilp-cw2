@@ -260,24 +260,11 @@ docker save ilp:cw2 -o ilp_submission_image.tar
 The Dockerfile builds with `-DskipTests`; building an image does not demonstrate
 that automated tests passed. Run the tests separately.
 
-The supplied `check_submission.sh` checks image loading, startup and health.
-`dry_run.sh` rebuilds and reloads the image, starts the dependencies, checks health,
-registers a manifest and lists carrier shipments. These selected smoke checks do
-not cover the full specification or all failure cases. On Windows, run them using
-Git Bash or WSL with Docker, Java/Maven and `curl` available:
+Focused ST checks use the [selected-test runner](docs/run-cad-integration.ps1)
+with an explicit test selection and a fresh evidence directory. It supports
+separate functional, coverage and timing runs; see [Testing tools](#testing-tools).
+The original ILP submission-check scripts are no longer included in this ST copy.
 
-```bash
-bash check_submission.sh ilp_submission_image.tar
-bash dry_run.sh
-bash dry_run.sh --keep
-bash dry_run.sh --timeout 180
-```
-
-The dry run removes/recreates its test container and normally tears down the
-associated Compose stack. It may stop a development stack using this project.
-`--keep` leaves the environment running; follow the script's printed cleanup
-instructions afterwards. A passing smoke check is not a complete correctness claim.
-
-The ILP CW2 delivery consists of the image archive and source/build files, as
-specified in the ILP brief. Software Testing has a separate portfolio and
-self-assessment submission, supported by the project and its recorded evidence.
+The image export command above relates to the original ILP delivery. Software
+Testing has a separate portfolio and self-assessment submission, supported by the
+project and its recorded evidence.

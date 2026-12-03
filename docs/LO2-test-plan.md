@@ -4,7 +4,7 @@
 
 ### Priority
 
-Nothing in the project is directly related to, and should be prioritised because safety considerations. For better development, I prioritise `ChargeCalculator` because incorrect parcel charges affect shipment  totals, and its limited dependencies allow errors to be identified in isolation. Then, for archiving, changed or orphaned manifests undermine the original records, so byte preservation and failed-write clean-up receive priority.
+Within the selected testing scope, I have not identified any direct safety concerns. I prioritise `ChargeCalculator` because incorrect parcel charges affect shipment totals, and its limited dependencies allow errors to be identified in isolation. For archiving, changed or orphaned manifests undermine the original records, so byte preservation and failed-write clean-up receive priority.
 
 ### 1.1 Shipment Charge Calculation
 
@@ -36,49 +36,60 @@ values and retrieval agree.
 stored objects/index entries and byte-for-byte retrieval. Failed index writes
 should return 500 with no orphaned archive, including when cleanup fails (R-A4).
 
-### 1.3 Shared Prerequisites, Process and Risk
+### 1.3 Shared Prerequisites and Process
 
-These are verification activities for an existing application. Following Chapter 20, I organise activities around their dependencies: define expected results, test components, connect them and run system checks, reviewing findings to refine the plan.
+The application already exists, so I use the V-model from Chapter 20 as a reference for arranging these verification activities. I link requirements to system checks, component interfaces to integration checks, and class logic to unit checks. I define expected results first, then run component, integration and system checks, reviewing findings to refine the plan.
 
-During the process, there are some testing tools I can use. E.g. stub from Mockito, coverage from JaCoCo, and assertions from AssertJ are used as instrumentation. 
+Unit checks need isolated fixtures; integration checks need controlled tariff responses or in-memory storage. System checks need the running application, Docker and LocalStack.
 
-For R-Q2, POST and both GET operations are measured using the workload and 100 ms criterion in the [timing plan](Q2-timing-plan.md). While timing, JaCoCo should be disabled to avoid probe overhead. Source inspection checks separated responsibilities and replaceable dependencies against the [R-Q3 criteria](Q3-inspection.md#criteria-evidence-and-findings).
+**Branch coverage criterion:** Each branch relevant to the selected C/A requirements must be executed at least once. The target is 100% coverage of these in-scope branch outcomes; it does not mean that all seven reporting classes have already reached 100%.
+
+**Coverage plan:** I collect JaCoCo data across the fixed seven classes while running the functional unit, integration and system tests. I check parcel iteration, charge/response availability, rating and record-existence decisions, then review missed outcomes against the selected requirements. Supporting duplicate checks and carrier listing stay visible in the report, with their scope explained; the full reporting denominator stays unchanged. The [structural coverage plan](structural-coverage-plan.md) gives the reporting scope and review procedure.
+
+Functional checks compare amounts with independent expected values, retrieved manifests with the original bytes, and failure responses with the required storage state. For R-Q2, POST and both GET operations use the workload and 100 ms criterion in the [timing plan](Q2-timing-plan.md). Timing runs separately, with JaCoCo disabled to avoid probe overhead. Source inspection checks separated responsibilities and replaceable dependencies against the [R-Q3 criteria](Q3-inspection.md#criteria-evidence-and-findings).
 
 ## 2. Instrumentation
 
 ### 2.1 Shipment Charge Calculation
 
-Returned values support independent amount assertions. Mockito `ArgumentCaptor`
-exposes repository arguments, including total/count. Mocks, fixtures and the tariff
-stub are scaffolding. Added `System.nanoTime()` measurements save HTTP times in
-CSV/JSON. JaCoCo collects execution coverage separately.
+I use returned values for independent amount assertions with AssertJ. Mockito
+`ArgumentCaptor` exposes repository arguments, including total/count, in the
+[`ShipmentRegistrationServiceTest`](../src/test/java/de/campusshop/dispatch/unit/service/ShipmentRegistrationServiceTest.java).
+Mocks, fixtures and the tariff stub are scaffolding: they let me control collaborators
+and test components in isolation. `System.nanoTime()` measurements save HTTP times
+in CSV/JSON, while the JaCoCo agent collects execution coverage in a separate run.
 
 ### 2.2 Raw Manifest Archiving and Retrieval
 
-Captured SDK requests expose keys, content type, bytes and index attributes.
+Captured SDK requests expose keys, content type and bytes in the
+[`S3ManifestArchiveTest`](../src/test/java/de/campusshop/dispatch/unit/repository/S3ManifestArchiveTest.java),
+and index attributes in the
+[`DynamoShipmentRepositoryTest`](../src/test/java/de/campusshop/dispatch/unit/repository/DynamoShipmentRepositoryTest.java).
 System helpers read actual objects/items; diagnostic output records residual keys
-and index count after compensation failure. Failure controls and isolated resources
-are scaffolding. Observation is test-side or reuses existing interfaces; business
-source has no added diagnostic logging.
+and index count after compensation failure in the
+[`ManifestWorkflowSystemTest`](../src/test/java/de/campusshop/dispatch/system/ManifestWorkflowSystemTest.java).
+Failure controls and isolated resources are scaffolding. These observations use
+test-side code or existing interfaces; the business source has no added diagnostic logging.
 
 ## 3. Evaluation
 
 ### 3.1 Evaluation of the Testing Plan
 
-The plan checks the two testing areas at three levels, using independent amount and byte oracles. Isolated tests help locate faults; connected tests check whether component contracts and stored effects agree. It includes abnormal outcomes as well as
-successful requests.
+The plan checks the two testing areas at three levels, using independent amount and byte oracles. Isolated tests help locate faults; connected tests check whether component contracts and stored effects agree. It includes abnormal outcomes as well as successful requests.
 
-However, R-A3's missing-resource behaviour has unit exception checks but no dedicated real-HTTP 404 case. Timing covers only two input sizes and concurrency 1, so it gives limited evidence about other workloads. System execution also depends on Docker/LocalStack being available. LocalStack emulates S3 and DynamoDB, so results may differ from the real services. 
+However, R-A3's missing-resource behaviour has unit exception checks but no dedicated real-HTTP 404 case. That case would strengthen the system checks. Timing covers only two input sizes and concurrency 1, so it gives limited evidence about other workloads.
 
-The tests focus on selected functional areas within larger use cases. Passing these tests does not establish the correctness of an entire use case, such as shipment registration. 
+System checks depend on Docker/LocalStack being available; startup or configuration problems can block them. Checking the environment early reduces this scheduling risk. Shared host load can affect timing, so I run timing separately and record the measurement conditions. LocalStack emulates S3 and DynamoDB, so results may differ from the real services.
 
-These limitations prevent a claim of complete testing, even if every planned assertion passes. 
+The tests focus on selected functional areas within larger use cases. Passing these tests does not establish the correctness of an entire use case, such as shipment registration.
+
+These limitations prevent a claim of complete testing, even if every planned assertion passes.
 
 ### 3.2 Evaluation of the Instrumentation
 
-Parameter capture shows what reached a mock, not persistence. Direct reads and correlated keys expose storage effects; diagnostic output exposes residual state. An operation trace could help if current outputs became insufficient.
+Parameter capture shows what reached a mock, not what was actually stored. Direct reads and matching keys let me check storage effects, while diagnostic output makes residual objects easier to inspect. I could add an operation trace if these observations were not enough to follow a failed request.
 
-The current timer cannot separate dependency costs; phase timings could help investigate slow registrations. Coverage from JaCoCo cannot represent correctness. And again, limitations in emulations of LocalStack.
+The current timer measures the whole HTTP response, so it cannot separate dependency costs. Phase timings could help investigate slow registrations. JaCoCo shows which code ran, but does not establish correctness or count exception handling as branches. Explicit assertions and failure checks are still needed.
 
 ## Supporting Documents and Evidence
 

@@ -1,14 +1,22 @@
 # LO1 Selected Requirements
 
+The two testing areas are referred to as **Calculation** and **Archiving**.
+
+**Numbering note:** The original R-A3 (Manifest Retrieval) is now R-A5, and the original R-A4 (Failed Registration Clean-up) is now R-A6. Test source labels and saved reports retain the original numbering. R-C4/R-C5 and R-A3/R-A4 are derived integration requirements that clarify interactions behind the specification-based requirements.
+
 ## 1. Shipment Charge Calculation
 
 ### Brief Data Structure Descriptions
 
 Each parcel has its own charge, calculated from formulas involving numeric parameters from `Tariff`. A shipment's total charge is the sum of parcel charges.
 
+### System-level Overview
+
+During shipment registration, the system should return parcel charges, shipment total and parcel count that follow R-C1–R-C3. Parcels with unavailable tariffs should remain `UNRATED` without preventing registration.
+
 ### Requirements
 
-Shipment charge calculation is part of the registration process in the Java class `ShipmentRegistrationService`, which returns a `ShipmentRecord`. Per the ILP CW2 specification, there are three specific requirements applied in shipment charge calculation, denoted as R-C1 to R-C3.
+Shipment charge calculation is part of the registration process in the Java class `ShipmentRegistrationService`, which returns a `ShipmentRecord`. R-C1–R-C3 are specification-based requirements. R-C4 and R-C5 describe the derived integration requirements.
 
 #### R-C1 — Parcel Charge Calculation
 
@@ -26,15 +34,31 @@ The total charge of a shipment is the sum of each `RATED` parcel's parcel charge
 
 Parcels that don't have a calculated charge because their `Tariff` is unavailable will be marked as `UNRATED`. This can occur if a tariff is unknown, or the tariff request encounters an HTTP error or timeout. Registration should continue. The parcel number, tariff code and weight should be retained, while `serviceName`, `baseFee`, `pricePerKg`, `fuelSurchargeRate` and `charge` should be `null`.
 
+#### R-C4 — Tariff Data Transfer
+
+*Integration requirement derived from R-C1 and R-C3.*
+
+When a tariff is available, `RestTariffClient` and `ManifestMapper` should transfer its `tariffCode`, `serviceName`, `baseFee`, `pricePerKg` and `fuelSurchargeRate` into the internal `Tariff` without changing their values or meanings (including units), or rounding the numeric parameters. The external `tariffCode` maps to `Tariff.code`; `pricePerKg` remains a price per kilogram and `fuelSurchargeRate` remains a fractional rate, e.g. `0.10` for 10%. Unknown tariffs, HTTP errors and timeouts should be reported to registration as tariff unavailability.
+
+#### R-C5 — Registration–Calculator Interaction
+
+*Integration requirement derived from R-C1–R-C3.*
+
+For each parcel with an available tariff, `ShipmentRegistrationService` should pass that parcel's tariff and `weightKg` to `ChargeCalculator`. The returned charge should be assigned to the corresponding parcel and used unchanged when summing the shipment total. When no tariff is available, R-C3 applies.
+
 ## 2. Raw Manifest Archiving and Retrieval
 
 ### Brief Data Structure Descriptions
 
 A raw manifest is the original JSON request body submitted during registration. It is stored as bytes in Amazon S3. The shipment index is stored separately in DynamoDB, where `manifestKey` points to the archived file.
 
+### System-level Overview
+
+Registration should preserve the submitted raw manifest and its link from the shipment index. The system should support unchanged retrieval under R-A5 and failed-registration clean-up under R-A6.
+
 ### Requirements
 
-Archiving is part of the registration process coordinated by `ShipmentRegistrationService`, while retrieval is handled by `ShipmentQueryService`. Per the ILP CW2 specification, there are four specific requirements applied in raw-manifest archiving and retrieval, denoted as R-A1 to R-A4.
+Archiving is part of the registration process coordinated by `ShipmentRegistrationService`, while retrieval is handled by `ShipmentQueryService`. R-A1, R-A2, R-A5 and R-A6 are specification-based requirements. R-A3 and R-A4 describe the derived integration requirements.
 
 #### R-A1 — Unchanged Raw Manifest
 
@@ -44,11 +68,23 @@ The archived manifest should preserve the exact submitted bytes, including white
 
 A successful registration should create one S3 object and one corresponding DynamoDB index entry. The object key should be `manifests/{carrierId}/{shipmentRef}.json`, with content type `application/json`. The index's `manifestKey` should point to this object. Archiving should happen before pricing and writing the shipment index.
 
-#### R-A3 — Manifest Retrieval
+#### R-A3 — Registration–Storage Coordination
+
+*Integration requirement derived from R-A1, R-A2 and R-A6.*
+
+`ShipmentRegistrationService` should pass the original manifest bytes and the corresponding key to the archive component. The shipment index should contain the same key. Archiving should happen before pricing and index writing. If the index write fails, registration should request removal of that same archive; R-A6 defines the required final storage state.
+
+#### R-A4 — Index-to-Archive Retrieval
+
+*Integration requirement derived from R-A1, R-A2 and R-A5.*
+
+`ShipmentQueryService` should obtain the shipment index using the requested `shipmentRef`, then use its `manifestKey` to retrieve the archive. The retrieved bytes should pass through unchanged. A missing index or archive should be reported as not found to the HTTP layer; R-A5 defines the HTTP response.
+
+#### R-A5 — Manifest Retrieval
 
 `GET /shipments/{shipmentRef}/manifest` should return the archived bytes unchanged. If the shipment or its archived manifest cannot be found, the request should return 404.
 
-#### R-A4 — Failed Registration Clean-up
+#### R-A6 — Failed Registration Clean-up
 
 If the DynamoDB write fails after archiving, the newly archived S3 object should be removed and the request should return 500. No orphaned archive should remain after the failed registration.
 
@@ -58,7 +94,7 @@ If the DynamoDB write fails after archiving, the newly archived S3 object should
 
 #### R-Q1 — Monetary Accuracy and Archive Fidelity
 
-Calculated parcel charges and shipment totals should match independently calculated expected values, following R-C1 and R-C2. Retrieved manifests should match the original submitted bytes exactly, following R-A1 and R-A3.
+Calculated parcel charges and shipment totals should match independently calculated expected values, following R-C1 and R-C2. Retrieved manifests should match the original submitted bytes exactly, following R-A1 and R-A5.
 
 #### R-Q2 — Response Time
 

@@ -3,6 +3,8 @@
 Defined on 2 December 2026 before measurement. Status: collection configured;
 [Formal results](test-results/2026-12-02-ca-functional-01/RESULTS.md): 185/217 lines (85.25%) and 13/16 branches (81.25%); missed branches concern supporting O2/O5 code.
 
+Requirement references follow the [current numbering](LO1-selected-requirements.md). Original report label A4 maps to R-A6; the measured scope, counts and original targets are unchanged.
+
 ## Fixed reporting scope
 
 The `coverage` Maven profile uses JaCoCo 0.8.16 and reports seven production
@@ -11,12 +13,12 @@ classes, including their generated lambda methods:
 | Class | Relevant behaviours to review with the report |
 | --- | --- |
 | `ChargeCalculator` | C1 formula and rounding; straight-line code may have no branches |
-| `ShipmentRegistrationService` | C2–C3 rated/unrated contribution and parcel iteration; A2 ordering and A4 cleanup |
-| `ShipmentQueryService` | A3 found/missing archive and propagated retrieval failures |
+| `ShipmentRegistrationService` | C2–C3 rated/unrated contribution and parcel iteration; R-A2 ordering and R-A6 cleanup |
+| `ShipmentQueryService` | R-A5 found/missing archive and propagated retrieval failures |
 | `ManifestMapper` | C3 rated/unrated fields; C2 summary values |
 | `RestTariffClient` | C1/C3 valid tariff, null body and HTTP/transport failures |
-| `S3ManifestArchive` | A1/A3 byte write/read, missing key and failures; A4 compensating removal |
-| `DynamoShipmentRepository` | C2 stored amounts; A2 index write/read |
+| `S3ManifestArchive` | R-A1/R-A5 byte write/read, missing key and failures; R-A6 compensating removal |
+| `DynamoShipmentRepository` | C2 stored amounts; R-A2 index write/read |
 
 Agent/report scope is fixed in `pom.xml`. Controllers, configuration, DTOs,
 validation, in-memory adapters and simulation are outside this structural report.
@@ -35,11 +37,11 @@ will be reported rather than hidden or used to justify unrelated new tests.
 
 ## Adequacy and interpretation
 
-- Functional adequacy: every C/A check in the LO2 plan needs an independently
+- Functional adequacy: every Calculation and Archiving check in the LO2 plan needs an independently
   justified oracle, including abnormal paths. A failing assertion remains a
   failure even if all branches execute.
 - Structural review target: exercise both outcomes of each reachable conditional
-  relevant to C/A. For every missed outcome, record its location, relevance,
+  relevant to Calculation and Archiving. For every missed outcome, record its location, relevance,
   feasibility and whether another test would add useful evidence. This target
   is defined before measurement.
 - Report actual covered/missed line and branch counts, by class and in total,
@@ -47,7 +49,7 @@ will be reported rather than hidden or used to justify unrelated new tests.
   explain any shortfall against the relevant-branch target.
 - Zero reported branches means branch coverage **not applicable**, not a fabricated
   100%. Formula and rounding behaviour still require functional tests.
-- JaCoCo counts `if`/`switch` branches, not exception handling. A4 compensation
+- JaCoCo counts `if`/`switch` branches, not exception handling. R-A6 compensation
   requires explicit failure tests regardless of the percentage.
 - Executing control-flow elements does not guarantee finding all faults: assertions
   may be missing or their expected values wrong.
@@ -77,7 +79,7 @@ Do not run `clean` between those commands; it would delete execution data.
 ## Review record after formal execution
 
 For every missed branch or important unmeasured exception path, record:
-`class/method/location`, `outcome`, `C/A or supporting O`, `current test`,
+`class/method/location`, `outcome`, `Calculation and Archiving or supporting O`, `current test`,
 `reason missed`, `impact`, and `action/deferred reason`.
 
 The formal report identifies the three missed branches and their supporting O2/O5 scope. Independent deletion lines remain visible in totals. No unrelated tests were added.

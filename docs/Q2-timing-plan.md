@@ -12,7 +12,7 @@ with its production services, tariff client and AWS repositories. Tariffs come
 from a controlled loopback HTTP listener; S3 and DynamoDB are emulated by
 LocalStack. No failure-injection wrappers replace the storage adapters here.
 
-| Operation | C/A relevance | Functional check outside the timer |
+| Operation | Calculation and Archiving relevance | Functional check outside the timer |
 | --- | --- | --- |
 | POST `/dispatch/manifests` | Calculation and archiving | 201, correct parcel count and independently expected total |
 | GET `/shipments/{ref}` | Retrieve the calculated shipment total | 200, correct parcel count and total |

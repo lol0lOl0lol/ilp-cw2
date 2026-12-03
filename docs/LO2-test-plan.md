@@ -1,5 +1,7 @@
 # LO2 Test Plan
 
+References follow the [current requirement numbering](LO1-selected-requirements.md). R-C4/R-C5 describe tariff and calculator interactions; R-A3/R-A4 describe storage coordination and retrieval.
+
 ## 1. Priority and Test Plan
 
 ### Priority
@@ -13,7 +15,7 @@ I use a bottom-up approach, starting with `ChargeCalculator`, then
 
 **Unit:** `ChargeCalculatorTest` checks representative calculations and rounding boundaries against independent expected values (R-C1/R-Q1). `ShipmentRegistrationServiceTest` checks totals, counts and mixed/all-`UNRATED` shipments (R-C2/R-C3); client/mapper tests provide supporting component checks.
 
-**Integration:** `TariffHttpIntegrationTest` connects the real client, configuration and mapper, using JUnit methods as drivers and a controlled HTTP tariff stub. I check mapped values and HTTP error/timeout outcomes.
+**Integration:** `TariffHttpIntegrationTest` connects the real client, configuration and mapper, using JUnit methods as drivers and a controlled HTTP tariff stub. I check mapped values and HTTP error/timeout outcomes (R-C4). The registration service tests use the real calculator to check the registration–calculator interaction (R-C5).
 
 **System:** Through real HTTP and LocalStack, I check POST charges, totals/counts and `UNRATED` fields against expectations and stored values. The timing tests also check summary GET amounts/counts.
 
@@ -26,15 +28,15 @@ I check individual components before checking this chain through HTTP.
 **Unit:** `S3ManifestArchiveTest` and `DynamoShipmentRepositoryTest` check bytes,
 object metadata and index arguments (R-A1/R-A2). Registration and query service
 tests check ordering, compensating removal and retrieval/missing-resource
-exceptions (R-A2–R-A4).
+exceptions (R-A2/R-A5/R-A6).
 
 **Integration:** `ShipmentApiIntegrationTest` connects MVC handling, services and
 in-memory storage through MockMvc. I check that raw bytes, `manifestKey`, indexed
-values and retrieval agree.
+values and retrieval agree (R-A3/R-A4).
 
 **System:** `ManifestWorkflowSystemTest` uses real HTTP and LocalStack to check
 stored objects/index entries and byte-for-byte retrieval. Failed index writes
-should return 500 with no orphaned archive, including when cleanup fails (R-A4).
+should return 500 with no orphaned archive, including when cleanup fails (R-A6).
 
 ### 1.3 Shared Prerequisites and Process
 
@@ -42,7 +44,7 @@ I define expected results first, then run unit, integration and system checks as
 
 Unit checks need the relevant classes, test inputs and independent expected results; service checks also need mocks for tariff and storage collaborators. Integration checks need the connected components and a controlled tariff server or configured in-memory storage. System checks need the running ILP CW2 service, Docker/LocalStack, configured endpoints, and test S3 buckets and DynamoDB tables. Test data and resources need to be isolated so runs do not affect each other.
 
-**Branch coverage criterion:** Each branch relevant to the selected Calculations and Archiving requirements must be executed at least once. The target is 100% coverage of these in-scope branch outcomes; it does not mean that all seven reporting classes have already reached 100%.
+**Branch coverage criterion:** Each branch relevant to the selected Calculation and Archiving requirements must be executed at least once. The target is 100% coverage of these in-scope branch outcomes; it does not mean that all seven reporting classes have already reached 100%.
 
 **Coverage plan:** I collect JaCoCo data across the fixed seven classes while running the functional unit, integration and system tests. I check parcel iteration, charge/response availability, rating and record-existence decisions, then review missed outcomes against the selected requirements. Supporting duplicate checks and carrier listing stay visible in the report, with their scope explained; the full reporting denominator stays unchanged. The [structural coverage plan](structural-coverage-plan.md) gives the reporting scope and review procedure.
 
@@ -77,7 +79,7 @@ test-side code or existing interfaces; the business source has no added diagnost
 
 The plan checks the two testing areas at three levels, using independent amount and byte oracles. Isolated tests help locate faults; connected tests check whether component contracts and stored effects agree. It includes abnormal outcomes as well as successful requests.
 
-However, R-A3's missing-resource behaviour has unit exception checks but no dedicated real-HTTP 404 case. That case would strengthen the system checks. Timing covers only two input sizes and concurrency 1, so it gives limited evidence about other workloads.
+However, R-A5's missing-resource behaviour has unit exception checks but no dedicated real-HTTP 404 case. That case would strengthen the system checks. Timing covers only two input sizes and concurrency 1, so it gives limited evidence about other workloads.
 
 System checks depend on Docker/LocalStack being available; startup or configuration problems can block them. Checking the environment early reduces this scheduling risk. Shared host load can affect timing, so I run timing separately and record the measurement conditions. LocalStack emulates S3 and DynamoDB, so results may differ from the real services.
 

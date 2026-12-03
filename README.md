@@ -60,7 +60,7 @@ Timing runs separately from coverage; ordinary runs exclude timing-tagged tests.
 | Evidence | Outcome |
 | --- | --- |
 | [Original baseline](docs/baseline/2026-12-01-java21/RESULTS.md) | 10 passed; historical source and package names. |
-| [C/A functional tests and coverage](docs/test-results/2026-12-02-ca-functional-01/RESULTS.md) | 82 passed, 1 failed. |
+| [Calculation and Archiving functional tests and coverage](docs/test-results/2026-12-02-ca-functional-01/RESULTS.md) | 82 passed, 1 failed. |
 | [System timing](docs/test-results/2026-12-02-ca-timing-01/RESULTS.md) | 5 passed, 1 failed. |
 
 Details: [test plan](docs/LO2-test-plan.md),
@@ -84,8 +84,11 @@ authoritative source. ST quality targets are identified separately below.
 
 The [selected requirements](docs/LO1-selected-requirements.md) define these behaviours
 and the monetary accuracy, byte fidelity, response-time and qualitative criteria.
-The shorter IDs used in tests/plans (`C1`–`C3`, `A1`–`A4`, `Q1`–`Q3`) correspond
-to the document's `R-C1`–`R-C3`, `R-A1`–`R-A4`, `R-Q1`–`R-Q3`.
+Test source and saved reports keep their original short labels. `C1`–`C3`,
+`A1`/`A2` and `Q1`–`Q3` still match `R-C1`–`R-C3`, `R-A1`/`R-A2` and
+`R-Q1`–`R-Q3`. Original `A3` now refers to `R-A5` (retrieval), and original
+`A4` to `R-A6` (failed-registration clean-up). The derived integration requirements
+are `R-C4`/`R-C5` and `R-A3`/`R-A4` in the selected requirements document.
 
 Sources: calculation — ILP sections 2.2 and 3; archiving — sections 2.1, 4.0–4.1;
 maintainability/testability — sections 3.2 and 4.3. The 100 ms target is selected

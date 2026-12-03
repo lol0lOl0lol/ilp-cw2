@@ -2,7 +2,9 @@
 
 This document records how the [LO2 Test Plan](LO2-test-plan.md) was applied to
 Shipment Charge Calculation and Raw Manifest Archiving and Retrieval. Results
-refer to the saved executions on 2 December 2026.
+refer to the saved executions on 2 December 2026. Requirement references use the
+[current numbering](LO1-selected-requirements.md); the source and saved reports
+retain their original labels. R-C4/R-C5 and R-A3/R-A4 identify the derived integration requirements.
 
 ## 1. Applied Testing Techniques
 
@@ -22,12 +24,12 @@ rounding would produce `1.35`.
 
 [`ShipmentRegistrationServiceTest`](../src/test/java/de/campusshop/dispatch/unit/service/ShipmentRegistrationServiceTest.java)
 checks individually rounded totals, mixed/all-`UNRATED` shipments, counts,
-returned fields and captured repository arguments. Tariff/storage collaborators
-are mocked. At integration level,
+returned fields and captured repository arguments. It uses the real calculator,
+providing evidence for R-C5; tariff/storage collaborators are mocked. At integration level,
 [`TariffHttpIntegrationTest`](../src/test/java/de/campusshop/dispatch/integration/TariffHttpIntegrationTest.java)
 connects the real client, configuration and mapper to a controlled HTTP stub;
 paths and mapped values are checked, with 404, 503 and delayed responses exercising
-unavailable-tariff outcomes. System checks follow these values through POST
+unavailable-tariff outcomes (R-C4). System checks follow these values through POST
 responses and the LocalStack index.
 
 ### 1.2 Raw Manifest Archiving and Retrieval
@@ -35,7 +37,8 @@ responses and the LocalStack index.
 Unit tests capture SDK arguments and check ordering, retrieval exceptions and
 cleanup calls. [`ShipmentApiIntegrationTest`](../src/test/java/de/campusshop/dispatch/integration/ShipmentApiIntegrationTest.java)
 connects MVC handling, services and in-memory storage through MockMvc; this does
-not use an external application HTTP socket.
+not use an external application HTTP socket. The write/read interactions provide
+evidence for R-A3/R-A4.
 
 [`ManifestWorkflowSystemTest`](../src/test/java/de/campusshop/dispatch/system/ManifestWorkflowSystemTest.java)
 uses real HTTP and LocalStack. Compact, formatted and Unicode manifests are
@@ -43,7 +46,7 @@ compared byte-for-byte after storage and retrieval, including unknown fields.
 Direct SDK reads check object keys, content type and corresponding index entries.
 Injected archive/index/cleanup failures check error responses and residual state.
 
-The planned component and HTTP approaches were implemented, but R-A3 still lacks
+The planned component and HTTP approaches were implemented, but R-A5 still lacks
 a dedicated real-HTTP missing-resource 404 case. Query unit tests cover the
 corresponding exceptions; that does not establish the HTTP outcome.
 
@@ -73,7 +76,7 @@ claim that this detailed inventory was written before execution.
 | --- | --- | --- |
 | Calculation requirements | Exercise selected fee/surcharge combinations, rounding boundaries, rounded-parcel totals and rated/mixed/all-unrated shipments. Check independent amounts and required fields. | JUnit 5 runs the cases; AssertJ checks amounts, scale and fields; parameter capture checks repository arguments. |
 | Archiving and interaction requirements | Exercise original-byte preservation, archive/index agreement, retrieval and selected write/cleanup failures. Check the response and stored state. | Controlled tariff/storage collaborators and Mockito provide scaffolding. Captured SDK arguments, direct storage reads and AssertJ expose and check the effects. |
-| Production code | Execute each branch relevant to Calculations and Archiving at least once. Keep the fixed seven-class report and identify supporting branches separately. | JaCoCo measures executed outcomes; the branch inventory in Section 3.3 explains scope and missed outcomes. |
+| Production code | Execute each branch relevant to Calculation and Archiving at least once. Keep the fixed seven-class report and identify supporting branches separately. | JaCoCo measures executed outcomes; the branch inventory in Section 3.3 explains scope and missed outcomes. |
 | Response-time requirement | Exercise POST, summary GET and raw-manifest GET with 1 and 10 parcels, using the specified warm-up and sampling. Each of the 30 measured responses per workload must be valid and take at most 100 ms. | `System.nanoTime()` and saved CSV/JSON measure elapsed time; functional assertions check validity outside the timer. |
 | Qualitative requirement R-Q3 | Inspect separated responsibilities and replaceable dependencies. | Source inspection uses the linked Q3 checklist and source evidence; it is a qualitative assessment, not a passed executable test. |
 
@@ -136,14 +139,14 @@ are saved, including the slow registrations.
 
 ### 3.1 Failed Tests
 
-#### R-A4 — Failed Registration Clean-up
+#### R-A6 — Failed Registration Clean-up
 
 ##### Analysis and Conclusions
 
 With both the index write and compensating cleanup made to fail, the request
 returns 500 and the index count is zero, but one S3 object remains. The passing
 unit check shows that cleanup was attempted; direct reads and diagnostic output
-show that removal did not succeed. This violates R-A4 despite the correct error
+show that removal did not succeed. This violates R-A6 despite the correct error
 response. The functional suite therefore does not satisfy the combined adequacy
 criterion, even where branch execution obligations are covered. The failure is
 retained without changing the oracle or repairing the business code.
@@ -168,14 +171,14 @@ cannot separate their cost from other work. The limit and all samples are retain
 
 The measurements do not isolate the cause of the delay. They use a local shared
 host, controlled tariffs and LocalStack, so they do not establish production
-latency. Together with A4, this gives two failed test cases, not evidence of two
+latency. Together with R-A6, this gives two failed test cases, not evidence of two
 independently identified implementation defects.
 
 ### 3.2 Passed Tests
 
 #### Analysis and Conclusions
 
-The passing Calculations checks match the selected formula, rounding, total/count
+The passing Calculation checks match the selected formula, rounding, total/count
 and `UNRATED` oracles. Passing Archiving checks preserve the tested manifests,
 agree on archive/index links and remove the archive when cleanup is available.
 In each of the five passing timing workloads, every measured response is valid
@@ -188,7 +191,7 @@ passed executable test.
 #### Limitations
 
 The cases do not establish the correctness of the whole registration use case.
-R-A3 still lacks a dedicated real-HTTP missing-resource check. The A4 failure
+R-A5 still lacks a dedicated real-HTTP missing-resource check. The R-A6 failure
 prevents a claim that failed registrations always leave no orphan. Small inputs,
 concurrency 1 and local emulation also limit the timing conclusions; these samples
 do not establish capacity, cold-start performance or long-run reliability.
@@ -213,22 +216,22 @@ filter or a claim that this table existed before measurement.
 | Class | Decision and source line | Scope | Covered / outcomes |
 | --- | --- | --- | ---: |
 | `ShipmentRegistrationService` | Duplicate manifest guard, line 61 | Supporting O2 | 2 / 2 |
-| `ShipmentRegistrationService` | Parcel loop continuation/exit, line 79 | Calculations | 2 / 2 |
-| `ShipmentRegistrationService` | Null charge contribution, line 85 | Calculations | 2 / 2 |
-| `RestTariffClient` | Null tariff response, line 55 | Calculations | 2 / 2 |
-| `ManifestMapper` | `UNRATED` mapping, line 37 | Calculations | 2 / 2 |
+| `ShipmentRegistrationService` | Parcel loop continuation/exit, line 79 | Calculation | 2 / 2 |
+| `ShipmentRegistrationService` | Null charge contribution, line 85 | Calculation | 2 / 2 |
+| `RestTariffClient` | Null tariff response, line 55 | Calculation | 2 / 2 |
+| `ManifestMapper` | `UNRATED` mapping, line 37 | Calculation | 2 / 2 |
 | `DynamoShipmentRepository` | Missing/present shipment item, line 83 | Archiving retrieval | 2 / 2 |
 | `DynamoShipmentRepository` | Existing manifest query, line 111 | Supporting O2 | 1 / 2 |
 | `DynamoShipmentRepository` | Carrier-list loop continuation/exit, line 126 | Supporting O5 | 0 / 2 |
 
-Under this classification, the ten Calculations/Archiving outcomes are executed;
+Under this classification, the ten Calculation and Archiving outcomes are executed;
 three of the six supporting outcomes are executed. The combined result remains
 **13/16**. The three missed outcomes are the existing-manifest result and both
 carrier-list loop outcomes. Unexecuted lines also include independent deletion
 methods; these remain in the line totals.
 
-The listed Calculations/Archiving branch execution obligations are covered, but
-the functional suite still fails Chapter 9's adequacy criterion because of A4.
+The listed Calculation and Archiving branch execution obligations are covered, but
+the functional suite still fails Chapter 9's adequacy criterion because of R-A6.
 For example, `ShipmentRegistrationService` has **40/40 lines and 6/6 branches**
 covered, yet leaves the wrong storage state in that test. Execution coverage
 therefore does not establish correctness.

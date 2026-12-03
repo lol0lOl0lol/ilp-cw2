@@ -62,19 +62,46 @@ inspection, not an independent peer review.
 
 ## 2. Evaluation Criteria for Testing Adequacy
 
-| Technique | Criterion and reason |
-| --- | --- |
-| Partitioning and boundary tests | Selected cases must match independent amounts, two-decimal output, final half-up rounding and rounded-parcel totals. Boundary cases distinguish rounding rules that ordinary values may not separate. |
-| Archive and interaction checks | Original bytes, mapped values and linked archive/index data must agree. Failure cases need the required response and stored state; verifying a mock call alone cannot establish persistence or cleanup. |
-| Structural testing | Review both outcomes of every reachable conditional relevant to Calculations and Archiving, using covered/total counts over the fixed seven classes. Review missed outcomes rather than impose an arbitrary percentage gate. Classes with no reported branches have branch coverage not applicable. |
-| Timing tests | All 30 measured responses per workload must be functionally valid and each take at most 100 ms under the stated conditions. Means and percentiles describe the samples but do not replace this per-response criterion. |
-| Source inspection | Assess separated responsibilities and replaceable dependencies against R-Q3, citing source evidence and limitations. This is a qualitative judgement, not a numerical maintainability score. |
+Following Chapter 9, I use test obligations to describe what a thorough test set
+should exercise. These are rules for checking the test set, not a proof that the
+software is correct. The mapping below reviews the existing tests; it does not
+claim that this detailed inventory was written before execution.
 
-The [structural criteria](structural-coverage-plan.md#adequacy-and-interpretation)
-and [timing plan](Q2-timing-plan.md#workload-and-oracle) define scope and sampling.
-Passing selected cases does not establish exhaustive input coverage or long-run
-reliability. Test-case counts and execution coverage also do not measure the
-number of distinct faults found.
+### 2.1 Test Obligations and Their Sources
+
+| Source | Obligations used in this review | Observation and assessment |
+| --- | --- | --- |
+| Calculation requirements | Exercise selected fee/surcharge combinations, rounding boundaries, rounded-parcel totals and rated/mixed/all-unrated shipments. Check independent amounts and required fields. | JUnit 5 runs the cases; AssertJ checks amounts, scale and fields; parameter capture checks repository arguments. |
+| Archiving and interaction requirements | Exercise original-byte preservation, archive/index agreement, retrieval and selected write/cleanup failures. Check the response and stored state. | Controlled tariff/storage collaborators and Mockito provide scaffolding. Captured SDK arguments, direct storage reads and AssertJ expose and check the effects. |
+| Production code | Execute each branch relevant to Calculations and Archiving at least once. Keep the fixed seven-class report and identify supporting branches separately. | JaCoCo measures executed outcomes; the branch inventory in Section 3.3 explains scope and missed outcomes. |
+| Response-time requirement | Exercise POST, summary GET and raw-manifest GET with 1 and 10 parcels, using the specified warm-up and sampling. Each of the 30 measured responses per workload must be valid and take at most 100 ms. | `System.nanoTime()` and saved CSV/JSON measure elapsed time; functional assertions check validity outside the timer. |
+| Qualitative requirement R-Q3 | Inspect separated responsibilities and replaceable dependencies. | Source inspection uses the linked Q3 checklist and source evidence; it is a qualitative assessment, not a passed executable test. |
+
+### 2.2 Coverage and Satisfaction of the Criteria
+
+A coverage measure is the fraction of defined obligations exercised. For branch
+coverage, this is executed branch outcomes divided by all outcomes in the stated
+scope. The fixed report and the feature-based branch review are kept distinct.
+
+Under Chapter 9's definition, an adequacy criterion is satisfied only when every
+obligation is satisfied by at least one test and all tests in the evaluated suite
+pass. A suite can therefore have full execution coverage and still fail this
+adequacy criterion. The 100 ms limit is a response acceptance criterion; merely
+executing all six workloads does not mean that their responses meet it.
+
+The [structural plan](structural-coverage-plan.md#adequacy-and-interpretation)
+and [timing plan](Q2-timing-plan.md#workload-and-oracle) supply the reporting scope
+and measurement conditions. No numeric partition or boundary coverage percentage
+is claimed without a fixed inventory of those obligations.
+
+### 2.3 What the Criteria Can and Cannot Show
+
+The criteria check different weaknesses: branch execution exposes missed case
+analysis, boundary cases distinguish rounding rules, and direct byte/state checks
+look beyond mock calls. None guarantees that all important cases were identified
+or that the oracles are correct. Timing samples also do not establish long-run
+reliability. Passing-case counts and execution coverage do not give a count of
+distinct faults.
 
 ## 3. Results and Evaluations
 
@@ -111,51 +138,60 @@ are saved, including the slow registrations.
 
 #### R-A4 — Failed Registration Clean-up
 
-The [functional run](test-results/2026-12-02-ca-functional-01/RESULTS.md) exposes an
-R-A4 failure. When both the index write and compensating cleanup fail, the request
-returns 500 and the index count is zero, but an archived S3 object remains.
+##### Analysis and Conclusions
 
-R-A4 requires no orphaned archive after the failed registration. The remaining
-object therefore represents an unmet requirement, even though the response reports
-an error correctly. The passing unit check of cleanup attempts and exception
-preservation cannot exclude this outcome; diagnostic output and direct storage
-reads identified the orphan. The failure is retained without changing the oracle
-or repairing the business code.
+With both the index write and compensating cleanup made to fail, the request
+returns 500 and the index count is zero, but one S3 object remains. The passing
+unit check shows that cleanup was attempted; direct reads and diagnostic output
+show that removal did not succeed. This violates R-A4 despite the correct error
+response. The functional suite therefore does not satisfy the combined adequacy
+criterion, even where branch execution obligations are covered. The failure is
+retained without changing the oracle or repairing the business code.
+
+##### Limitations
+
+This is a controlled simultaneous-failure scenario in LocalStack. It demonstrates
+the requirement violation under those conditions, not how often it would happen
+in production or what recovery a different deployment might provide.
 
 #### R-Q2 — Response Time
 
-The [timing run](test-results/2026-12-02-ca-timing-01/RESULTS.md) fails the selected
-100 ms target for ten-parcel registration. All 30 measured requests in this workload
-exceed the limit, while their functional checks pass: mean **433.86 ms**, p95
-**465.27 ms**, maximum **474.52 ms**.
+##### Analysis and Conclusions
 
-These observations do not meet R-Q2 under the stated conditions. This target was
-selected for ST, not required by ILP. The measurements establish the shortfall,
-but do not isolate its cause. Registration makes sequential tariff requests;
-that alone does not show which layer causes the delay. The limit and all samples
-are retained rather than adjusted to make the test pass.
+All 30 measured ten-parcel registrations exceed 100 ms while their functional
+checks pass: mean **433.86 ms**, p95 **465.27 ms**, maximum **474.52 ms**.
+The workload therefore fails R-Q2, the timing target selected for ST rather than
+required by ILP. Registration makes sequential tariff requests, but the timer
+cannot separate their cost from other work. The limit and all samples are retained.
 
-These are two failed test cases, not evidence of two independently identified
-implementation defects: one violates R-A4, while the other misses a selected local
-performance target.
+##### Limitations
+
+The measurements do not isolate the cause of the delay. They use a local shared
+host, controlled tariffs and LocalStack, so they do not establish production
+latency. Together with A4, this gives two failed test cases, not evidence of two
+independently identified implementation defects.
 
 ### 3.2 Passed Tests
 
-Passing C checks match the selected formula, rounding, total/count and `UNRATED`
-oracles. Passing A checks preserve the tested raw manifests, agree on archive/index
-links and remove the archive when compensating cleanup is available. They support
-these particular outcomes; the R-A4 failure prevents a claim that failed
-registrations always leave no orphan.
+#### Analysis and Conclusions
 
-The five passing timing workloads meet the per-response criterion for their
-measured samples. The client/server share local resources, with controlled
-tariffs, LocalStack and concurrency 1. Passing these samples does not establish
-cold-start performance, capacity, production AWS behaviour or long-run reliability.
-
-The [inspection](Q3-inspection.md#assessment-and-limits) also supports separated
-responsibilities and replaceable collaborators, with fixture/wiring costs and
-shared-review assumptions noted. This qualitative finding is not an additional
+The passing Calculations checks match the selected formula, rounding, total/count
+and `UNRATED` oracles. Passing Archiving checks preserve the tested manifests,
+agree on archive/index links and remove the archive when cleanup is available.
+In each of the five passing timing workloads, every measured response is valid
+and within 100 ms. These outcomes support the checked requirements for the inputs
+and conditions used. The
+[inspection](Q3-inspection.md#assessment-and-limits) separately supports R-Q3's
+separated responsibilities and replaceable collaborators; it is not another
 passed executable test.
+
+#### Limitations
+
+The cases do not establish the correctness of the whole registration use case.
+R-A3 still lacks a dedicated real-HTTP missing-resource check. The A4 failure
+prevents a claim that failed registrations always leave no orphan. Small inputs,
+concurrency 1 and local emulation also limit the timing conclusions; these samples
+do not establish capacity, cold-start performance or long-run reliability.
 
 ### 3.3 Structural Coverage
 
@@ -167,16 +203,47 @@ uses the [fixed seven-class scope](structural-coverage-plan.md#fixed-reporting-s
 | Lines | 185 / 217 | 85.25% |
 | Branches | 13 / 16 | 81.25% |
 
-The three missed branch outcomes are in `DynamoShipmentRepository`: the
-duplicate-existing outcome at line 111 and carrier-list iteration at line 126.
-These concern supporting O2/O5 behaviours, outside the focused Calculations and Archiving assessment.
-Unexecuted lines also include independent shipment deletion. The denominator is
-retained rather than narrowed to improve the percentages.
+#### Analysis and Conclusions
 
-`ShipmentRegistrationService` has **40/40 lines and 6/6 branches** covered, yet
-R-A4 fails. Executing all its reported control-flow elements therefore did not
-establish correctness. JaCoCo does not count exception handling as branches, so
-the explicit failure checks remain necessary even when branch coverage is full.
+The 16 branch outcomes come from eight decision points. This review maps them to
+the selected requirements or the supporting O2/O5 requirements. This is an
+explicit feature-based interpretation of the saved report, not a new JaCoCo
+filter or a claim that this table existed before measurement.
+
+| Class | Decision and source line | Scope | Covered / outcomes |
+| --- | --- | --- | ---: |
+| `ShipmentRegistrationService` | Duplicate manifest guard, line 61 | Supporting O2 | 2 / 2 |
+| `ShipmentRegistrationService` | Parcel loop continuation/exit, line 79 | Calculations | 2 / 2 |
+| `ShipmentRegistrationService` | Null charge contribution, line 85 | Calculations | 2 / 2 |
+| `RestTariffClient` | Null tariff response, line 55 | Calculations | 2 / 2 |
+| `ManifestMapper` | `UNRATED` mapping, line 37 | Calculations | 2 / 2 |
+| `DynamoShipmentRepository` | Missing/present shipment item, line 83 | Archiving retrieval | 2 / 2 |
+| `DynamoShipmentRepository` | Existing manifest query, line 111 | Supporting O2 | 1 / 2 |
+| `DynamoShipmentRepository` | Carrier-list loop continuation/exit, line 126 | Supporting O5 | 0 / 2 |
+
+Under this classification, the ten Calculations/Archiving outcomes are executed;
+three of the six supporting outcomes are executed. The combined result remains
+**13/16**. The three missed outcomes are the existing-manifest result and both
+carrier-list loop outcomes. Unexecuted lines also include independent deletion
+methods; these remain in the line totals.
+
+The listed Calculations/Archiving branch execution obligations are covered, but
+the functional suite still fails Chapter 9's adequacy criterion because of A4.
+For example, `ShipmentRegistrationService` has **40/40 lines and 6/6 branches**
+covered, yet leaves the wrong storage state in that test. Execution coverage
+therefore does not establish correctness.
+
+#### Limitations
+
+The feature classification depends on the selected testing scope. It does not
+remove supporting code from the report or show that every useful obligation was
+identified. `ChargeCalculator`, `ShipmentQueryService` and `S3ManifestArchive`
+have no reported branch counter, so their branch coverage is not applicable.
+They still need formula, byte and error-behaviour checks.
+
+JaCoCo does not count exception handling as branches. Executing its counted
+outcomes therefore cannot replace explicit cleanup-failure checks, and coverage
+does not establish that expected values or assertions are correct.
 
 ## Supporting Documents and Evidence
 

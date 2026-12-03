@@ -38,9 +38,9 @@ should return 500 with no orphaned archive, including when cleanup fails (R-A4).
 
 ### 1.3 Shared Prerequisites and Process
 
-The application already exists, so I use the V-model from Chapter 20 as a reference for arranging these verification activities. I link requirements to system checks, component interfaces to integration checks, and class logic to unit checks. I define expected results first, then run component, integration and system checks, reviewing findings to refine the plan.
+I define expected results first, then run unit, integration and system checks as the required code and fixtures become available, reviewing findings to refine the plan.
 
-Unit checks need isolated fixtures; integration checks need controlled tariff responses or in-memory storage. System checks need the running application, Docker and LocalStack.
+Unit checks need the relevant classes, test inputs and independent expected results; service checks also need mocks for tariff and storage collaborators. Integration checks need the connected components and a controlled tariff server or configured in-memory storage. System checks need the running ILP CW2 service, Docker/LocalStack, configured endpoints, and test S3 buckets and DynamoDB tables. Test data and resources need to be isolated so runs do not affect each other.
 
 **Branch coverage criterion:** Each branch relevant to the selected Calculations and Archiving requirements must be executed at least once. The target is 100% coverage of these in-scope branch outcomes; it does not mean that all seven reporting classes have already reached 100%.
 

@@ -42,7 +42,7 @@ The application already exists, so I use the V-model from Chapter 20 as a refere
 
 Unit checks need isolated fixtures; integration checks need controlled tariff responses or in-memory storage. System checks need the running application, Docker and LocalStack.
 
-**Branch coverage criterion:** Each branch relevant to the selected C/A requirements must be executed at least once. The target is 100% coverage of these in-scope branch outcomes; it does not mean that all seven reporting classes have already reached 100%.
+**Branch coverage criterion:** Each branch relevant to the selected Calculations and Archiving requirements must be executed at least once. The target is 100% coverage of these in-scope branch outcomes; it does not mean that all seven reporting classes have already reached 100%.
 
 **Coverage plan:** I collect JaCoCo data across the fixed seven classes while running the functional unit, integration and system tests. I check parcel iteration, charge/response availability, rating and record-existence decisions, then review missed outcomes against the selected requirements. Supporting duplicate checks and carrier listing stay visible in the report, with their scope explained; the full reporting denominator stays unchanged. The [structural coverage plan](structural-coverage-plan.md) gives the reporting scope and review procedure.
 

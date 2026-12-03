@@ -66,7 +66,7 @@ inspection, not an independent peer review.
 | --- | --- |
 | Partitioning and boundary tests | Selected cases must match independent amounts, two-decimal output, final half-up rounding and rounded-parcel totals. Boundary cases distinguish rounding rules that ordinary values may not separate. |
 | Archive and interaction checks | Original bytes, mapped values and linked archive/index data must agree. Failure cases need the required response and stored state; verifying a mock call alone cannot establish persistence or cleanup. |
-| Structural testing | Review both outcomes of every reachable conditional relevant to C/A, using covered/total counts over the fixed seven classes. Review missed outcomes rather than impose an arbitrary percentage gate. Classes with no reported branches have branch coverage not applicable. |
+| Structural testing | Review both outcomes of every reachable conditional relevant to Calculations and Archiving, using covered/total counts over the fixed seven classes. Review missed outcomes rather than impose an arbitrary percentage gate. Classes with no reported branches have branch coverage not applicable. |
 | Timing tests | All 30 measured responses per workload must be functionally valid and each take at most 100 ms under the stated conditions. Means and percentiles describe the samples but do not replace this per-response criterion. |
 | Source inspection | Assess separated responsibilities and replaceable dependencies against R-Q3, citing source evidence and limitations. This is a qualitative judgement, not a numerical maintainability score. |
 
@@ -169,7 +169,7 @@ uses the [fixed seven-class scope](structural-coverage-plan.md#fixed-reporting-s
 
 The three missed branch outcomes are in `DynamoShipmentRepository`: the
 duplicate-existing outcome at line 111 and carrier-list iteration at line 126.
-These concern supporting O2/O5 behaviours, outside the focused C/A assessment.
+These concern supporting O2/O5 behaviours, outside the focused Calculations and Archiving assessment.
 Unexecuted lines also include independent shipment deletion. The denominator is
 retained rather than narrowed to improve the percentages.
 

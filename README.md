@@ -41,7 +41,7 @@ Versions are defined in [pom.xml](pom.xml), and service configuration in
 | Mockito | Controls collaborators/failures and verifies interactions. |
 | MockMvc | Checks Spring MVC request handling in-process. |
 | LocalStack | Provides isolated S3/DynamoDB emulation for system checks. |
-| JaCoCo | Collects line/branch coverage through the optional `coverage` profile. |
+| JaCoCo | Configured during ST work to collect line/branch coverage through the optional `coverage` profile. Run separately from timing tests. |
 
 Test source is organised under `src/test/java/de/campusshop/dispatch/`:
 

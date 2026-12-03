@@ -1,111 +1,80 @@
 # LO2 Test Plan
 
-This plan covers Shipment Charge Calculation and Raw Manifest Archiving and
-Retrieval, following the [LO1 Selected Requirements](LO1-selected-requirements.md).
-Bracketed prompts are placeholders to be replaced as each section is agreed.
+## 1. Priority and Test Plan
 
-## 1. Testing Plan
+### Priority
 
-### Testing Strategies
+Nothing in the project is directly related to, and should be prioritised because safety considerations. For better development, I prioritise `ChargeCalculator` because incorrect parcel charges affect shipment  totals, and its limited dependencies allow errors to be identified in isolation. Then, for archiving, changed or orphaned manifests undermine the original records, so byte preservation and failed-write clean-up receive priority.
 
-**Shipment Charge Calculation**
+### 1.1 Shipment Charge Calculation
 
-I test Shipment Charge Calculation using a bottom-up approach, starting with
-`ChargeCalculator`, then `ShipmentRegistrationService`, which uses the calculator,
-and finally system behaviour through HTTP requests.
+I use a bottom-up approach, starting with `ChargeCalculator`, then
+`ShipmentRegistrationService`, which uses the calculator, and finally system behaviour through HTTP requests.
 
-**Raw Manifest Archiving and Retrieval**
+**Unit:** `ChargeCalculatorTest` checks representative calculations and rounding boundaries against independent expected values (R-C1/R-Q1). `ShipmentRegistrationServiceTest` checks totals, counts and mixed/all-`UNRATED` shipments (R-C2/R-C3); client/mapper tests provide supporting component checks.
 
-[To write: describe the thread-based approach to archiving, indexing and retrieval.]
+**Integration:** `TariffHttpIntegrationTest` connects the real client, configuration and mapper, using JUnit methods as drivers and a controlled HTTP tariff stub. I check mapped values and HTTP error/timeout outcomes.
 
-**Priorities, Prerequisites and Process**
+**System:** Through real HTTP and LocalStack, I check POST charges, totals/counts and `UNRATED` fields against expectations and stored values. The timing tests also check summary GET amounts/counts.
 
-[To write briefly: state the initial priorities, required environment and execution
-sequence; place the activities in the chosen lifecycle and identify execution risks.
-Explain the reasons for prioritisation in Section 3.1.]
+### 1.2 Raw Manifest Archiving and Retrieval
 
-### 1.1 Unit Testing
+I organise these checks around the thread-based approach: archiving a manifest,
+writing its index and retrieving the original bytes form one user-visible feature.
+I check individual components before checking this chain through HTTP.
 
-#### Shipment Charge Calculation
+**Unit:** `S3ManifestArchiveTest` and `DynamoShipmentRepositoryTest` check bytes,
+object metadata and index arguments (R-A1/R-A2). Registration and query service
+tests check ordering, compensating removal and retrieval/missing-resource
+exceptions (R-A2–R-A4).
 
-**`ChargeCalculatorTest`**
+**Integration:** `ShipmentApiIntegrationTest` connects MVC handling, services and
+in-memory storage through MockMvc. I check that raw bytes, `manifestKey`, indexed
+values and retrieval agree.
 
-[To write: R-C1/R-Q1; equivalence partitioning, rounding boundaries, final rounding
-and independently calculated expected results.]
+**System:** `ManifestWorkflowSystemTest` uses real HTTP and LocalStack to check
+stored objects/index entries and byte-for-byte retrieval. Failed index writes
+should return 500 with no orphaned archive, including when cleanup fails (R-A4).
 
-**`ShipmentRegistrationServiceTest`**
+### 1.3 Shared Prerequisites, Process and Risk
 
-[To write: R-C2/R-C3; totals/counts, mixed and entirely UNRATED shipments, returned
-fields and data passed to the repository. Briefly identify supporting component tests.]
+These are verification activities for an existing application. Following Chapter 20, I organise activities around their dependencies: define expected results, test components, connect them and run system checks, reviewing findings to refine the plan.
 
-#### Raw Manifest Archiving and Retrieval
+During the process, there are some testing tools I can use. E.g. stub from Mockito, coverage from JaCoCo, and assertions from AssertJ are used as instrumentation. 
 
-[To write: identify the relevant checks in `S3ManifestArchiveTest`,
-`DynamoShipmentRepositoryTest`, `ShipmentRegistrationServiceTest` and
-`ShipmentQueryServiceTest`; cover R-A1–R-A4 without repeating the C discussion.]
-
-### 1.2 Integration Testing
-
-#### Shipment Charge Calculation
-
-[To write in about 4–5 sentences: controlled tariff HTTP responses; real client,
-configuration and mapper; parameter meanings/precision and failure propagation;
-identify the driver and stub briefly.]
-
-#### Raw Manifest Archiving and Retrieval
-
-[To write in about 4–5 sentences: MockMvc/controller/service interactions with
-in-memory archive/index implementations; raw bytes, manifestKey and retrieval.
-Reserve real application HTTP and LocalStack checks for the system section.]
-
-### 1.3 System Testing
-
-#### POST — Registration
-
-[To write: real HTTP registration; charges, total/count, UNRATED handling, actual
-archive/index effects and the R-A4 failure-state oracle.]
-
-#### GET — Summary and Raw Manifest Retrieval
-
-[To write: returned summary values, exact raw bytes and missing-record/archive
-responses, using independently defined expected results.]
-
-#### Response-Time Testing
-
-[To write: R-Q2; POST and both GET operations, measurement boundary and acceptance
-criterion. Link the timing plan for workload and sampling details.]
+For R-Q2, POST and both GET operations are measured using the workload and 100 ms criterion in the [timing plan](Q2-timing-plan.md). While timing, JaCoCo should be disabled to avoid probe overhead. Source inspection checks separated responsibilities and replaceable dependencies against the [R-Q3 criteria](Q3-inspection.md#criteria-evidence-and-findings).
 
 ## 2. Instrumentation
 
 ### 2.1 Shipment Charge Calculation
 
-[To write: reused outputs and added observations for amounts, states, totals,
-repository arguments, elapsed time and executed branches. Identify drivers,
-stubs/mocks and fixtures, distinguishing scaffolding from instrumentation.]
+Returned values support independent amount assertions. Mockito `ArgumentCaptor`
+exposes repository arguments, including total/count. Mocks, fixtures and the tariff
+stub are scaffolding. Added `System.nanoTime()` measurements save HTTP times in
+CSV/JSON. JaCoCo collects execution coverage separately.
 
 ### 2.2 Raw Manifest Archiving and Retrieval
 
-[To write: byte comparisons, archive keys, direct storage reads and residual-state
-output; controlled failures and isolated resources. Explain what is existing
-visibility and what was added. Retain A4 compensating removal and fixture cleanup.]
+Captured SDK requests expose keys, content type, bytes and index attributes.
+System helpers read actual objects/items; diagnostic output records residual keys
+and index count after compensation failure. Failure controls and isolated resources
+are scaffolding. Observation is test-side or reuses existing interfaces; business
+source has no added diagnostic logging.
 
 ## 3. Evaluation
 
 ### 3.1 Evaluation of the Testing Plan
 
-I prioritise `ChargeCalculator` because incorrect parcel charges affect shipment
-totals, and its limited dependencies allow calculation and rounding errors to be
-identified in isolation.
+The plan checks the two testing areas at three levels, using independent amount and byte oracles. Isolated tests help locate faults; connected tests check whether component contracts and stored effects agree. It includes abnormal outcomes as well as
+successful requests.
 
-[To write: explain A's priorities; evaluate coverage of requirements, sequence,
-prerequisites, risks and oracle quality. Identify strengths, omissions and justified
-improvements, using actual evidence where available.]
+However, R-A3's missing-resource behaviour has unit exception checks but no dedicated real-HTTP 404 case. Timing covers only two input sizes and concurrency 1, so it gives limited evidence about other workloads. System execution also depends on Docker/LocalStack being available. LocalStack emulates S3 and DynamoDB, so results may differ from the real services. These limitations prevent a claim of complete testing, even if every planned assertion passes. 
 
 ### 3.2 Evaluation of the Instrumentation
 
-[To write: adequacy of visible information, correlation to each operation,
-repeatability, overhead and blind spots; distinguish mock calls from actual
-storage effects and the local environment from production behaviour.]
+Parameter capture shows what reached a mock, not persistence. Direct reads and correlated keys expose storage effects; diagnostic output exposes residual state. An operation trace could help if current outputs became insufficient.
+
+The current timer cannot separate dependency costs; phase timings could help investigate slow registrations. Coverage from JaCoCo cannot represent correctness. And again, limitations in emulations of LocalStack.
 
 ## Supporting Documents and Evidence
 

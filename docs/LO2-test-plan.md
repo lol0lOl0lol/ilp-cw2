@@ -68,7 +68,11 @@ source has no added diagnostic logging.
 The plan checks the two testing areas at three levels, using independent amount and byte oracles. Isolated tests help locate faults; connected tests check whether component contracts and stored effects agree. It includes abnormal outcomes as well as
 successful requests.
 
-However, R-A3's missing-resource behaviour has unit exception checks but no dedicated real-HTTP 404 case. Timing covers only two input sizes and concurrency 1, so it gives limited evidence about other workloads. System execution also depends on Docker/LocalStack being available. LocalStack emulates S3 and DynamoDB, so results may differ from the real services. These limitations prevent a claim of complete testing, even if every planned assertion passes. 
+However, R-A3's missing-resource behaviour has unit exception checks but no dedicated real-HTTP 404 case. Timing covers only two input sizes and concurrency 1, so it gives limited evidence about other workloads. System execution also depends on Docker/LocalStack being available. LocalStack emulates S3 and DynamoDB, so results may differ from the real services. 
+
+The tests focus on selected functional areas within larger use cases. Passing these tests does not establish the correctness of an entire use case, such as shipment registration. 
+
+These limitations prevent a claim of complete testing, even if every planned assertion passes. 
 
 ### 3.2 Evaluation of the Instrumentation
 

@@ -58,6 +58,8 @@ has 5 warm-ups and 30 measurements; functional assertions are outside the timer.
 The run excludes JaCoCo to avoid probe overhead.
 
 JaCoCo records line and branch execution for the fixed seven-class scope.
+The feature-based review uses a **10/10** branch execution target for Calculation
+and Archiving, while retaining all 16 outcomes in the full report.
 Failure-injection tests also check exception paths, which its branch counter does
 not measure. The [source inspection](Q3-inspection.md) assesses R-Q3's separated
 responsibilities and replaceable dependencies. This is an AI-assisted individual
@@ -72,13 +74,80 @@ claim that this detailed inventory was written before execution.
 
 ### 2.1 Test Obligations and Their Sources
 
-| Source | Obligations used in this review | Observation and assessment |
-| --- | --- | --- |
-| Calculation requirements | Exercise selected fee/surcharge combinations, rounding boundaries, rounded-parcel totals and rated/mixed/all-unrated shipments. Check independent amounts and required fields. | JUnit 5 runs the cases; AssertJ checks amounts, scale and fields; parameter capture checks repository arguments. |
-| Archiving and interaction requirements | Exercise original-byte preservation, archive/index agreement, retrieval and selected write/cleanup failures. Check the response and stored state. | Controlled tariff/storage collaborators and Mockito provide scaffolding. Captured SDK arguments, direct storage reads and AssertJ expose and check the effects. |
-| Production code | Execute each branch relevant to Calculation and Archiving at least once. Keep the fixed seven-class report and identify supporting branches separately. | JaCoCo measures executed outcomes; the branch inventory in Section 3.3 explains scope and missed outcomes. |
-| Response-time requirement | Exercise POST, summary GET and raw-manifest GET with 1 and 10 parcels, using the specified warm-up and sampling. Each of the 30 measured responses per workload must be valid and take at most 100 ms. | `System.nanoTime()` and saved CSV/JSON measure elapsed time; functional assertions check validity outside the timer. |
-| Qualitative requirement R-Q3 | Inspect separated responsibilities and replaceable dependencies. | Source inspection uses the linked Q3 checklist and source evidence; it is a qualitative assessment, not a passed executable test. |
+- **Calculation requirements**
+
+  <br>
+
+  Exercise selected fee/surcharge combinations,
+  rounding boundaries, rounded-parcel totals and rated/mixed/all-unrated shipments.
+  Check independent amounts and required fields.
+
+  <br>
+
+  JUnit 5 runs the cases; AssertJ
+  checks amounts, scale and fields; parameter capture checks repository arguments.
+
+  <br>
+
+- **Archiving and interaction requirements**
+
+  <br>
+
+  Exercise original-byte preservation,
+  archive/index agreement, retrieval and selected write/cleanup failures. Check
+  the response and stored state.
+
+  <br>
+
+  Controlled tariff/storage collaborators and
+  Mockito provide scaffolding. Captured SDK arguments, direct storage reads and
+  AssertJ expose and check the effects.
+
+  <br>
+
+- **Production code**
+
+  <br>
+
+  Execute the ten identified branch outcomes mapped to
+  Calculation and Archiving at least once: target **10/10**. The six supporting
+  outcomes remain in the full report, but **16/16** is not required for this
+  focused target.
+
+  <br>
+
+  JaCoCo measures executed outcomes; the branch inventory in
+  Section 3.3 explains scope and missed outcomes, including supporting decisions
+  within the same methods.
+
+  <br>
+
+- **Response-time requirement**
+
+  <br>
+
+  Exercise POST, summary GET and raw-manifest GET
+  with 1 and 10 parcels, using the specified warm-up and sampling. Each of the
+  30 measured responses per workload must be valid and take at most 100 ms.
+
+  <br>
+
+  `System.nanoTime()` and saved CSV/JSON measure elapsed time; functional
+  assertions check validity outside the timer.
+
+  <br>
+
+- **Qualitative requirement R-Q3**
+
+  <br>
+
+  Inspect separated responsibilities and
+  replaceable dependencies.
+
+  <br>
+
+  Source inspection uses the linked Q3 checklist and
+  source evidence; it is a qualitative assessment, not a passed executable test.
 
 ### 2.2 Coverage and Satisfaction of the Criteria
 
@@ -86,9 +155,14 @@ A coverage measure is the fraction of defined obligations exercised. For branch
 coverage, this is executed branch outcomes divided by all outcomes in the stated
 scope. The fixed report and the feature-based branch review are kept distinct.
 
+The feature scope follows the selected requirements, not whether a branch was
+covered. One method may contain both in-scope and supporting decisions. This
+scope definition is clarified during the present review; the detailed
+classification in Section 3.3 was not a pre-execution inventory.
+
 Under Chapter 9's definition, an adequacy criterion is satisfied only when every
 obligation is satisfied by at least one test and all tests in the evaluated suite
-pass. A suite can therefore have full execution coverage and still fail this
+pass (100% pass). A suite can therefore have full execution coverage and still fail this
 adequacy criterion. The 100 ms limit is a response acceptance criterion; merely
 executing all six workloads does not mean that their responses meet it.
 
@@ -224,13 +298,15 @@ filter or a claim that this table existed before measurement.
 | `DynamoShipmentRepository` | Existing manifest query, line 111 | Supporting O2 | 1 / 2 |
 | `DynamoShipmentRepository` | Carrier-list loop continuation/exit, line 126 | Supporting O5 | 0 / 2 |
 
-Under this classification, the ten Calculation and Archiving outcomes are executed;
-three of the six supporting outcomes are executed. The combined result remains
-**13/16**. The three missed outcomes are the existing-manifest result and both
-carrier-list loop outcomes. Unexecuted lines also include independent deletion
-methods; these remain in the line totals.
+Under this classification, **10/10** Calculation and Archiving outcomes and
+**3/6** supporting outcomes are executed. The target is **10/10**, not **16/16**,
+because the six supporting O2/O5 outcomes are outside the focused functional
+scope. All 16 outcomes remain counted, so the combined report stays at
+**13/16 (81.25%)**. The three missed outcomes are the existing-manifest result
+and both carrier-list loop outcomes. Unexecuted lines also include independent
+deletion methods; these remain in the line totals.
 
-The listed Calculation and Archiving branch execution obligations are covered, but
+The reviewed **10/10** branch execution target is met, but
 the functional suite still fails Chapter 9's adequacy criterion because of R-A6.
 For example, `ShipmentRegistrationService` has **40/40 lines and 6/6 branches**
 covered, yet leaves the wrong storage state in that test. Execution coverage

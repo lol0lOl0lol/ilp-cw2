@@ -40,7 +40,7 @@ should return 500 with no orphaned archive, including when cleanup fails (R-A6).
 
 ### 1.3 Shared Prerequisites and Process
 
-I define expected results first, then run unit, integration and system checks as the required code and fixtures become available, reviewing findings to refine the plan.
+The ILP CW2 implementation already exists. I prepare test inputs, independent expected results and fixtures, then run unit, integration and system checks, reviewing findings to refine the plan.
 
 Unit checks need the relevant classes, test inputs and independent expected results; service checks also need mocks for tariff and storage collaborators. Integration checks need the connected components and a controlled tariff server or configured in-memory storage. System checks need the running ILP CW2 service, Docker/LocalStack, configured endpoints, and test S3 buckets and DynamoDB tables. Test data and resources need to be isolated so runs do not affect each other.
 
@@ -54,12 +54,13 @@ Functional checks compare amounts with independent expected values, retrieved ma
 
 ### 2.1 Shipment Charge Calculation
 
-I use returned values for independent amount assertions with AssertJ. Mockito
+I compare returned amounts with independent expected values using AssertJ. Mockito
 `ArgumentCaptor` exposes repository arguments, including total/count, in the
 [`ShipmentRegistrationServiceTest`](../src/test/java/de/campusshop/dispatch/unit/service/ShipmentRegistrationServiceTest.java).
 Mocks, fixtures and the tariff stub are scaffolding: they let me control collaborators
-and test components in isolation. `System.nanoTime()` measurements save HTTP times
-in CSV/JSON, while the JaCoCo agent collects execution coverage in a separate run.
+and test components in isolation. Timing helpers use `System.nanoTime()` to measure
+HTTP response times and save them in CSV/JSON, while the JaCoCo agent collects
+execution coverage in a separate run.
 
 ### 2.2 Raw Manifest Archiving and Retrieval
 
@@ -77,21 +78,23 @@ test-side code or existing interfaces; the business source has no added diagnost
 
 ### 3.1 Evaluation of the Testing Plan
 
-The plan checks the two testing areas at three levels, using independent amount and byte oracles. Isolated tests help locate faults; connected tests check whether component contracts and stored effects agree. It includes abnormal outcomes as well as successful requests.
+The plan connects the selected requirements to unit, integration and system checks. Independent amount and byte oracles help avoid repeating implementation assumptions. It includes successful and abnormal outcomes, and storage-state checks go beyond checking mock calls.
 
-However, R-A5's missing-resource behaviour has unit exception checks but no dedicated real-HTTP 404 case. That case would strengthen the system checks. Timing covers only two input sizes and concurrency 1, so it gives limited evidence about other workloads.
+But R-A5 has unit exception checks without a dedicated real-HTTP 404 case. That case would strengthen the system checks. Timing covers only two input sizes at concurrency 1, so it gives limited evidence about other workloads.
 
-System checks depend on Docker/LocalStack being available; startup or configuration problems can block them. Checking the environment early reduces this scheduling risk. Shared host load can affect timing, so I run timing separately and record the measurement conditions. LocalStack emulates S3 and DynamoDB, so results may differ from the real services.
+System checks depend on Docker/LocalStack and correct configuration. Checking the environment early reduces the risk of these activities being blocked. Unit and controlled integration checks can proceed if the system environment is unavailable, but they cannot replace the missing system evidence. Shared host load can affect timing, so I run timing separately and record the measurement conditions. LocalStack results may differ from the real services.
 
-The tests focus on selected functional areas within larger use cases. Passing these tests does not establish the correctness of an entire use case, such as shipment registration.
-
-These limitations prevent a claim of complete testing, even if every planned assertion passes.
+The selected areas are parts of larger use cases. Even if every planned check passes, the plan does not establish the correctness of complete registration and query processes.
 
 ### 3.2 Evaluation of the Instrumentation
 
-Parameter capture shows what reached a mock, not what was actually stored. Direct reads and matching keys let me check storage effects, while diagnostic output makes residual objects easier to inspect. I could add an operation trace if these observations were not enough to follow a failed request.
+Returned amounts, captured arguments and direct byte/state reads provide the observations needed for the selected checks. Parameter capture shows what reached a collaborator; direct storage reads check the resulting effects. Matching keys connect the archive and index evidence, while diagnostic output helps inspect residual objects.
 
-The current timer measures the whole HTTP response, so it cannot separate dependency costs. Phase timings could help investigate slow registrations. JaCoCo shows which code ran, but does not establish correctness or count exception handling as branches. Explicit assertions and failure checks are still needed.
+These checks use test-side observations and existing interfaces, so additional production logging is not needed for their current assertions. But final-state observations cannot reconstruct the complete sequence of a failed request. An operation trace could help if the existing evidence cannot explain that sequence.
+
+The timer measures the complete HTTP response but cannot separate application and dependency costs. Phase timings could help investigate slow requests. Assertions and fixture work are outside the timed interval, and JaCoCo is disabled during timing to limit measurement overhead.
+
+JaCoCo shows execution coverage, not whether assertions detect incorrect behaviour. It also does not count exception handling as branches, so explicit failure checks remain necessary.
 
 ## Supporting Documents and Evidence
 

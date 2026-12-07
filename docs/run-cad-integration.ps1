@@ -7,7 +7,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $taskProjectRoot = Split-Path -Parent $PSScriptRoot
 $taskEvidenceRoot = [IO.Path]::GetFullPath($EvidenceDirectory)
-$taskAllowedEvidenceRoot = Join-Path $taskProjectRoot 'docs\test-results'
+$taskAllowedEvidenceRoot = Join-Path $taskProjectRoot 'docs/test-results'
 if (-not $taskEvidenceRoot.StartsWith($taskAllowedEvidenceRoot + [IO.Path]::DirectorySeparatorChar,
         [StringComparison]::OrdinalIgnoreCase)) {
     throw 'Use a new run directory under docs/test-results; baseline is protected.'

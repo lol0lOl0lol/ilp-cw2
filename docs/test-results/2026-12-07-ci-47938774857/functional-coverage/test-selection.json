@@ -1,0 +1,5 @@
+{
+  "recordedUtc": "2026-12-07T22:54:05.7503905Z",
+  "testSelector": "ChargeCalculatorTest,ShipmentRegistrationServiceTest,ShipmentQueryServiceTest,ManifestMapperTest,RestTariffClientTest,SimulationTariffClientTest,DynamoShipmentRepositoryTest,S3ManifestArchiveTest,ShipmentApiIntegrationTest,TariffHttpIntegrationTest,ManifestWorkflowSystemTest",
+  "runMode": "coverage"
+}

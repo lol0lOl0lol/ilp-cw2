@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: de.campusshop.dispatch.unit.repository.S3ManifestArchiveTest
+-------------------------------------------------------------------------------
+Tests run: 0, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.284 s -- in de.campusshop.dispatch.unit.repository.S3ManifestArchiveTest

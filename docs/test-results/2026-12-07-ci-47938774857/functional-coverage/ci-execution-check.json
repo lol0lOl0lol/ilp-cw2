@@ -1,0 +1,54 @@
+{
+  "mode": "coverage",
+  "expected_cases": {
+    "unit": 65,
+    "integration": 8,
+    "system": 10
+  },
+  "observed_cases": {
+    "unit": 65,
+    "integration": 8,
+    "system": 10
+  },
+  "outcomes": {
+    "passed": 82,
+    "failure": 1,
+    "error": 0,
+    "skipped": 0
+  },
+  "maven_exit_code": "1",
+  "coverage": {
+    "INSTRUCTION": {
+      "covered": 737,
+      "missed": 148
+    },
+    "BRANCH": {
+      "covered": 13,
+      "missed": 3
+    },
+    "LINE": {
+      "covered": 185,
+      "missed": 32
+    },
+    "COMPLEXITY": {
+      "covered": 36,
+      "missed": 6
+    },
+    "METHOD": {
+      "covered": 30,
+      "missed": 4
+    },
+    "CLASS": {
+      "covered": 7,
+      "missed": 0
+    }
+  },
+  "execution_verified": true,
+  "problems": [],
+  "github": {
+    "GITHUB_SHA": "ef297249e371c69f242107fe205dd4ac4798e149",
+    "GITHUB_RUN_ID": "47938774857",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "GITHUB_WORKFLOW_REF": "lol0lOl0lol/ilp-cw2/.github/workflows/st-ci.yml@refs/heads/master"
+  }
+}

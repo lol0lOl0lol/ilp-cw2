@@ -1,8 +1,9 @@
 # LO5 Reviews and Automated Testing
 
-**Working status:** 5.1 and 5.2 have local drafts. Sections 5.3 and 5.4 below are
-frameworks to be completed. The new LO5 material, workflow and execution checker
-are prepared for the first hosted run; GitHub CI execution has not yet been verified.
+**Working status:** 5.1 and 5.2 have drafts. Sections 5.3 and 5.4 below are
+frameworks to be completed. The first hosted functional/coverage run has been
+verified: 82/83 passed, with the retained R-A6 failure and no skipped tests.
+The optional timing job was not selected.
 
 ## 5.1 Code Review
 
@@ -140,11 +141,13 @@ LocalStack and controlled tariffs do not establish production AWS or live tariff
 behaviour. Fixed suite counts need maintenance, and cloud timing results need
 their own environment record and interpretation.
 
-**Status:** workflow implementation prepared locally. A GitHub run has not yet
-been performed or verified. Saved historical reports used to check the report
-reader are not a new CI execution. LO5.4 still needs actual run links, observed
-counts, logs and downloadable reports; the optional timing job needs its own run
-if it is to be claimed as executed.
+**Status:** the first [hosted run](https://github.com/lol0lOl0lol/ilp-cw2/actions/runs/47938774857)
+has been verified. All 83 selected cases ran: 82 passed and the retained R-A6
+assertion failed, with no errors or skipped tests. Execution checking and artifact
+upload succeeded while the test step remained failed. The
+[saved CI evidence](test-results/2026-12-07-ci-47938774857/RESULTS.md) records the
+run, commit, reports and matching artifact digest. The optional timing job was
+not selected and needs its own run if it is to be claimed as executed.
 
 Local checks cover the runner and embedded PowerShell syntax, basic workflow
 structure, and the report reader against both saved runs. The reader also rejects
@@ -175,13 +178,13 @@ and the decisions that still need human judgement.
 
 ## 5.4 CI Pipeline Validation
 
-**Status: framework only — no hosted run verified yet.**
+**Status: framework to be completed — the first hosted functional/coverage run is verified.**
 
 ### Execution Evidence
 
-TODO: After committing and pushing, record the workflow run link, tested commit,
-selected jobs, actual case counts, passed/failed/skipped outcomes and saved
-artifacts. Distinguish intentionally unselected jobs from skipped tests.
+The first run's links, commit, outcomes and unchanged downloaded reports are
+recorded in the [CI evidence](test-results/2026-12-07-ci-47938774857/RESULTS.md).
+TODO: Use this evidence to complete the account of pipeline validation.
 
 ### Evaluation of the Pipeline
 

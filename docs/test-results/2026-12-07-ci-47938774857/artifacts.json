@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 16113775968,
+      "node_id": "MDg6QXJ0aWZhY3QxNjExMzc3NTk2OA==",
+      "name": "st-functional-coverage-47938774857-1",
+      "size_in_bytes": 189370,
+      "url": "https://api.github.com/repos/lol0lOl0lol/ilp-cw2/actions/artifacts/16113775968",
+      "archive_download_url": "https://api.github.com/repos/lol0lOl0lol/ilp-cw2/actions/artifacts/16113775968/zip",
+      "expired": false,
+      "digest": "sha256:175ea106df28b4d7204548e7b16615a9c2d3ee947a6445a9dcbaf04ce211d30b",
+      "created_at": "2026-12-07T22:54:42Z",
+      "updated_at": "2026-12-07T22:54:42Z",
+      "expires_at": "2027-03-07T22:53:18Z",
+      "workflow_run": {
+        "id": 47938774857,
+        "repository_id": 1479248199,
+        "head_repository_id": 1479248199,
+        "head_branch": "master",
+        "head_sha": "ef297249e371c69f242107fe205dd4ac4798e149"
+      }
+    }
+  ]
+}

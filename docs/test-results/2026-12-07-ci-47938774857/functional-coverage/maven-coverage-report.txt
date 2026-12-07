@@ -1,0 +1,16 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------< de.campusshop:dispatch-manifest-hub >-----------------
+[INFO] Building dispatch-manifest-hub cw2
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (default-cli) @ dispatch-manifest-hub ---
+[INFO] Loading execution data file /work/project/target/jacoco.exec
+[INFO] Analyzed bundle 'dispatch-manifest-hub' with 7 classes
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.512 s
+[INFO] Finished at: 2026-12-07T22:54:39Z
+[INFO] ------------------------------------------------------------------------

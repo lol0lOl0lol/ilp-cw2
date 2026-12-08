@@ -1,9 +1,5 @@
 # LO4 Evaluation of the Testing Process
 
-Here I look at what the Calculation and Archiving tests cover, what they miss,
-and what I would change next. The detailed results and their analysis are in
-[LO3](LO3-testing-results-and-evaluations.md).
-
 ## 1. Gaps and Omissions
 
 ### 1.1 What Was Identified in Earlier Evaluations
@@ -15,8 +11,8 @@ checked only with fixed inputs. The tests do not establish the correctness of
 the complete processes or the behaviour of production services. The timing
 samples cover fixed 1- or 10-parcel inputs at concurrency 1.
 
-R-A5 still lacks a dedicated real-HTTP 404 check. Functional partition and
-boundary coverage have not been quantified, and an independent review of the
+R-A5 still lacks a dedicated real-HTTP 404 check. Coverage of equivalence partitions and boundary values has not been quantified,
+and an independent review of the
 test assumptions has not been documented.
 
 ### 1.2 Further Observations about the Process
@@ -65,7 +61,7 @@ and replaceable dependencies in the [service constructor](../src/main/java/de/ca
 
 - **Functional checks: 82/83 pass, against a target of 83/83.** Unit cases are
   65/65, integration cases 8/8 and system cases 9/10.
-  R-A6 fails when both index writing and cleanup fail: the response is 500, but
+  R-A6 fails when both index writing and clean-up fail: the response is 500, but
   an S3 archive remains. So the required final storage state is not met. The
   detailed analysis is in [LO3](LO3-testing-results-and-evaluations.md#31-failed-tests).
 
@@ -97,9 +93,9 @@ our testing beyond the present suite.
 
 #### Failed Registration Clean-up
 
-I would review the cleanup in `ShipmentRegistrationService.register` and
+I would review the clean-up in `ShipmentRegistrationService.register` and
 `S3ManifestArchive.remove`, considering retries for temporary failures and
-recovery for unfinished cleanup. Any design needs checking against R-A6:
+recovery for unfinished clean-up. Any design needs checking against R-A6:
 eventual deletion alone would not meet the current no-orphan state after a
 failed request, and persistent storage failure may prevent immediate removal.
 I would rerun the retained R-A6 case and the functional suite using the same

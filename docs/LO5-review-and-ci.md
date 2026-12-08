@@ -43,10 +43,10 @@ source-based observation within this scope, with existing tests as supporting ev
 
 #### Exception Handling
 
-- [x] Are the original write failure and a subsequent cleanup failure both preserved?
+- [x] Are the original write failure and a subsequent clean-up failure both preserved?
 
   The [registration catch block](https://github.com/lol0lOl0lol/ilp-cw2/blob/86600d4f69e3c56e8a179ff3bd9e3a2d4ebf2d50/src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L108-L115)
-  attempts cleanup, attaches a cleanup exception using `addSuppressed`, and
+  attempts clean-up, attaches a clean-up exception using `addSuppressed`, and
   rethrows the original index-write exception.
 
 - [x] Is there an explicit HTTP handler for unexpected exceptions?
@@ -54,7 +54,7 @@ source-based observation within this scope, with existing tests as supporting ev
   The [exception handler](https://github.com/lol0lOl0lol/ilp-cw2/blob/86600d4f69e3c56e8a179ff3bd9e3a2d4ebf2d50/src/main/java/de/campusshop/dispatch/controller/ProblemReportAdvice.java#L75-L78)
   logs the exception chain and returns one generic HTTP 500 response.
 
-- [ ] Is further recovery provided when the cleanup operation also fails?
+- [ ] Is further recovery provided when the clean-up operation also fails?
 
 #### Type Consistency
 
@@ -75,7 +75,7 @@ source-based observation within this scope, with existing tests as supporting ev
 
 - [x] Do indentation and braces make the nested failure path readable?
 
-  The cleanup attempt and its catch block are visibly nested inside the
+  The clean-up attempt and its catch block are visibly nested inside the
   index-write catch block. The compact `try` line could be expanded for
   consistency with the surrounding code.
 
@@ -92,14 +92,14 @@ source-based observation within this scope, with existing tests as supporting ev
 
 #### Missing Recovery after Cleanup Failure
 
-The registration code catches and records the cleanup exception, but no further
+The registration code catches and records the clean-up exception, but no further
 recovery step follows. The unresolved archive state is not explicitly tracked
 there. This missing recovery path is a possible explanation for the earlier
 R-A6 failure in the [Archiving report](test-results/2026-12-07-ci-47938774857/functional-coverage/surefire-reports/de.campusshop.dispatch.system.ManifestWorkflowSystemTest$Archiving.txt).
 The test's failure control throws before calling the real deletion method;
 the finding concerns service recovery rather than the SDK delete request.
 
-**Future work — code refinement:** define how unresolved cleanup is identified
+**Future work — code refinement:** define how unresolved clean-up is identified
 and recovered, then check the affected behaviour against the existing
 final-state expectation. Retrying may help temporary failures, but persistent
 failures still need a recovery policy. This refinement has not been implemented.

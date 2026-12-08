@@ -1,7 +1,5 @@
 # LO2 Test Plan
 
-References follow the [current requirement numbering](LO1-selected-requirements.md). R-C4/R-C5 describe tariff and calculator interactions; R-A3/R-A4 describe storage coordination and retrieval.
-
 ## 1. Priority and Test Plan
 
 ### Priority
@@ -36,7 +34,7 @@ values and retrieval agree (R-A3/R-A4).
 
 **System:** `ManifestWorkflowSystemTest` uses real HTTP and LocalStack to check
 stored objects/index entries and byte-for-byte retrieval. Failed index writes
-should return 500 with no orphaned archive, including when cleanup fails (R-A6).
+should return 500 with no orphaned archive, including when clean-up fails (R-A6).
 
 ### 1.3 Shared Prerequisites and Process
 
@@ -44,7 +42,7 @@ The ILP CW2 implementation already exists. I prepare test inputs, independent ex
 
 Unit checks need the relevant classes, test inputs and independent expected results; service checks also need mocks for tariff and storage collaborators. Integration checks need the connected components and a controlled tariff server or configured in-memory storage. System checks need the running ILP CW2 service, Docker/LocalStack, configured endpoints, and test S3 buckets and DynamoDB tables. Test data and resources need to be isolated so runs do not affect each other.
 
-**Branch coverage criterion:** Each branch relevant to the selected Calculation and Archiving requirements must be executed at least once. The target is 100% coverage of these in-scope branch outcomes; it does not mean that all seven reporting classes have already reached 100%.
+**Branch execution target:** Each branch outcome relevant to the selected Calculation and Archiving requirements must be executed at least once. The target is 100% coverage of these in-scope branch outcomes; it does not mean that all seven reporting classes have already reached 100%.
 
 **Coverage plan:** I collect JaCoCo data across the fixed seven classes while running the functional unit, integration and system tests. I check parcel iteration, charge/response availability, rating and record-existence decisions, then review missed outcomes against the selected requirements. Supporting duplicate checks and carrier listing stay visible in the report, with their scope explained; the full reporting denominator stays unchanged. The reporting classes are listed in the [coverage scope](LO3-testing-results-and-evaluations.md#33-structural-coverage).
 

@@ -1,9 +1,5 @@
 # LO1 Selected Requirements
 
-The two testing areas are referred to as **Calculation** and **Archiving**.
-
-**Numbering note:** The original R-A3 (Manifest Retrieval) is now R-A5, and the original R-A4 (Failed Registration Clean-up) is now R-A6. Test source labels and saved reports retain the original numbering. R-C4/R-C5 and R-A3/R-A4 are derived integration requirements that clarify interactions behind the specification-based requirements.
-
 ## 1. Shipment Charge Calculation
 
 ### Brief Data Structure Descriptions

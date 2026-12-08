@@ -1,11 +1,5 @@
 # LO3 Testing Results and Evaluations
 
-This document records how the [LO2 Test Plan](LO2-test-plan.md) was applied to
-Shipment Charge Calculation and Raw Manifest Archiving and Retrieval. Results
-refer to the saved executions on 2 December 2026. Requirement references use the
-[current numbering](LO1-selected-requirements.md); the source and saved reports
-retain their original labels. R-C4/R-C5 and R-A3/R-A4 identify the derived integration requirements.
-
 ## 1. Applied Testing Techniques
 
 ### 1.1 Shipment Charge Calculation
@@ -16,7 +10,7 @@ uses equivalence partitioning to select representative combinations of `baseFee`
 weight-based fees and surcharges; expected amounts are independently calculated
 literals, rather than another call to the calculator.
 
-Boundary tests check below, at and above half-cent thresholds: for example,
+Boundary value tests check below, at and above half-cent thresholds: for example,
 `4.504`, `4.505` and `4.506` should produce `4.50`, `4.51` and `4.51`.
 `4.995 → 5.00` checks a carry. Other cases check fractional weights, two-decimal
 output and rounding after the whole formula: `1.3574 → 1.36`, where premature
@@ -35,7 +29,7 @@ responses and the LocalStack index.
 ### 1.2 Raw Manifest Archiving and Retrieval
 
 Unit tests capture SDK arguments and check ordering, retrieval exceptions and
-cleanup calls. [`ShipmentApiIntegrationTest`](../src/test/java/de/campusshop/dispatch/integration/ShipmentApiIntegrationTest.java)
+clean-up calls. [`ShipmentApiIntegrationTest`](../src/test/java/de/campusshop/dispatch/integration/ShipmentApiIntegrationTest.java)
 connects MVC handling, services and in-memory storage through MockMvc; this does
 not use an external application HTTP socket. The write/read interactions provide
 evidence for R-A3/R-A4.
@@ -44,9 +38,9 @@ evidence for R-A3/R-A4.
 uses real HTTP and LocalStack. Compact, formatted and Unicode manifests are
 compared byte-for-byte after storage and retrieval, including unknown fields.
 Direct SDK reads check object keys, content type and corresponding index entries.
-Injected archive/index/cleanup failures check error responses and residual state.
+Injected archive/index/clean-up failures check error responses and residual state.
 
-The planned component and HTTP approaches were implemented, but R-A5 still lacks
+The planned unit, integration and system approaches were implemented, but R-A5 still lacks
 a dedicated real-HTTP missing-resource 404 case. Query unit tests cover the
 corresponding exceptions; that does not establish the HTTP outcome.
 
@@ -88,7 +82,7 @@ claim that this detailed inventory was written before execution.
 - **Archiving and interaction requirements**
 
   Exercise original-byte preservation,
-  archive/index agreement, retrieval and selected write/cleanup failures. Check
+  archive/index agreement, retrieval and selected write/clean-up failures. Check
   the response and stored state.
 
   Controlled tariff/storage collaborators and
@@ -143,7 +137,7 @@ classification in Section 3.3 was not a pre-execution inventory.
 Under Chapter 9's definition, an adequacy criterion is satisfied only when every
 obligation is satisfied by at least one test and all tests in the evaluated suite
 pass (100% pass). A suite can therefore have full execution coverage and still fail this
-adequacy criterion. The 100 ms limit is a response acceptance criterion; merely
+adequacy criterion. The 100 ms limit is a performance criterion; merely
 executing all six workloads does not mean that their responses meet it.
 
 The [structural coverage section](#33-structural-coverage) states the reporting scope,
@@ -162,7 +156,7 @@ distinct faults.
 
 ## 3. Results and Evaluations
 
-The [functional run](test-results/2026-12-02-ca-functional-01/RESULTS.md) records:
+The [functional run](test-results/2026-12-02-ca-functional-01/RESULTS.md) on 2 December 2026 records:
 
 | Level | Passed / cases | Failures | Errors | Skipped |
 | --- | ---: | ---: | ---: | ---: |
@@ -197,9 +191,9 @@ are saved, including the slow registrations.
 
 ##### Analysis and Conclusions
 
-With both the index write and compensating cleanup made to fail, the request
+With both the index write and compensating clean-up made to fail, the request
 returns 500 and the index count is zero, but one S3 object remains. The passing
-unit check shows that cleanup was attempted; direct reads and diagnostic output
+unit check shows that clean-up was attempted; direct reads and diagnostic output
 show that removal did not succeed. This violates R-A6 despite the correct error
 response. The functional suite therefore does not satisfy the combined adequacy
 criterion, even where branch execution obligations are covered. The failure is
@@ -207,7 +201,7 @@ retained without changing the oracle or repairing the business code.
 
 ##### Limitations
 
-This is a controlled simultaneous-failure scenario in LocalStack. It demonstrates
+This controlled LocalStack scenario makes both index writing and clean-up fail. It demonstrates
 the requirement violation under those conditions, not how often it would happen
 in production or what recovery a different deployment might provide.
 
@@ -234,7 +228,7 @@ independently identified implementation defects.
 
 The passing Calculation checks match the selected formula, rounding, total/count
 and `UNRATED` oracles. Passing Archiving checks preserve the tested manifests,
-agree on archive/index links and remove the archive when cleanup is available.
+agree on archive/index links and remove the archive when clean-up is available.
 In each of the five passing timing workloads, every measured response is valid
 and within 100 ms. These outcomes support the checked requirements for the inputs
 and conditions used. Inspection of the [calculation code](../src/main/java/de/campusshop/dispatch/service/ChargeCalculator.java#L16-L20) and [service constructor](../src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54)
@@ -303,7 +297,7 @@ have no reported branch counter, so their branch coverage is not applicable.
 They still need formula, byte and error-behaviour checks.
 
 JaCoCo does not count exception handling as branches. Executing its counted
-outcomes therefore cannot replace explicit cleanup-failure checks, and coverage
+outcomes therefore cannot replace explicit clean-up-failure checks, and coverage
 does not establish that expected values or assertions are correct.
 
 ## Supporting Documents and Evidence

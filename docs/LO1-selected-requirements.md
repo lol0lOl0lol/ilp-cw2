@@ -98,7 +98,7 @@ Calculated parcel charges and shipment totals should match independently calcula
 
 #### R-Q2 — Response Time
 
-Under the conditions defined in the [timing test plan](Q2-timing-plan.md), each measured registration, shipment-summary retrieval and raw-manifest retrieval response should complete within 100 ms. This target is selected for the Software Testing portfolio and is not a response-time requirement from the ILP CW2 specification.
+Under the conditions defined in the [timing test plan](timing-test-plan.md), each measured registration, shipment-summary retrieval and raw-manifest retrieval response should complete within 100 ms. This target is selected for the Software Testing portfolio and is not a response-time requirement from the ILP CW2 specification.
 
 ### Qualitative Requirements
 

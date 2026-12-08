@@ -58,8 +58,8 @@ The target levels below apply to the existing evaluated suite.
   warm-ups per workload. Using one limit makes comparison simple, but this is an
   exploratory local target, not an ILP requirement or one confirmed with users.
 
-For R-Q3, I use the [inspection criteria](Q3-inspection.md#criteria-evidence-and-findings)
-for separate responsibilities and replaceable dependencies.
+For R-Q3, I check separate responsibilities in the [calculation code](../src/main/java/de/campusshop/dispatch/service/ChargeCalculator.java#L16-L20)
+and replaceable dependencies in the [service constructor](../src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54).
 
 ## 3. Comparison with the Targets
 
@@ -85,8 +85,8 @@ for separate responsibilities and replaceable dependencies.
   I cannot yet identify which part needs improvement. The evidence and analysis
   are in [LO3](LO3-testing-results-and-evaluations.md#31-failed-tests).
 
-For R-Q3, source inspection and isolated tests support separate responsibilities
-and replaceable dependencies against the [inspection criteria](Q3-inspection.md#criteria-evidence-and-findings).
+For R-Q3, inspection of the [calculation code](../src/main/java/de/campusshop/dispatch/service/ChargeCalculator.java#L16-L20) and [service constructor](../src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54),
+together with isolated tests, supports separate responsibilities and replaceable dependencies.
 
 ## 4. What Would I Do to Meet the Targets?
 
@@ -160,9 +160,9 @@ production reliability.
 - [LO3 results, analysis and limitations](LO3-testing-results-and-evaluations.md)
 - [Functional and coverage run](test-results/2026-12-02-ca-functional-01/RESULTS.md)
 - [Timing run and samples](test-results/2026-12-02-ca-timing-01/RESULTS.md)
-- [Timing conditions and sampling](Q2-timing-plan.md)
-- [Structural coverage scope](structural-coverage-plan.md)
-- [R-Q3 inspection](Q3-inspection.md)
+- [Timing conditions and sampling](timing-test-plan.md)
+- [Structural coverage scope](LO3-testing-results-and-evaluations.md#33-structural-coverage)
+- [Service dependencies](../src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54)
 
 Saved test source labels and reports keep their original numbering; their A4
 corresponds to the current R-A6.

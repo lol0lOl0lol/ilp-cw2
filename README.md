@@ -64,9 +64,9 @@ Timing runs separately from coverage; ordinary runs exclude timing-tagged tests.
 | [System timing](docs/test-results/2026-12-02-ca-timing-01/RESULTS.md) | 5 passed, 1 failed. |
 
 Details: [test plan](docs/LO2-test-plan.md),
-[timing conditions](docs/Q2-timing-plan.md),
-[structural coverage scope](docs/structural-coverage-plan.md), and
-[source inspection](docs/Q3-inspection.md).
+[timing conditions](docs/timing-test-plan.md),
+[structural coverage scope](docs/LO3-testing-results-and-evaluations.md#33-structural-coverage), and
+[service dependencies](src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54).
 
 ## Requirements
 

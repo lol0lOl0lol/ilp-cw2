@@ -46,9 +46,9 @@ Unit checks need the relevant classes, test inputs and independent expected resu
 
 **Branch coverage criterion:** Each branch relevant to the selected Calculation and Archiving requirements must be executed at least once. The target is 100% coverage of these in-scope branch outcomes; it does not mean that all seven reporting classes have already reached 100%.
 
-**Coverage plan:** I collect JaCoCo data across the fixed seven classes while running the functional unit, integration and system tests. I check parcel iteration, charge/response availability, rating and record-existence decisions, then review missed outcomes against the selected requirements. Supporting duplicate checks and carrier listing stay visible in the report, with their scope explained; the full reporting denominator stays unchanged. The [structural coverage plan](structural-coverage-plan.md) gives the reporting scope and review procedure.
+**Coverage plan:** I collect JaCoCo data across the fixed seven classes while running the functional unit, integration and system tests. I check parcel iteration, charge/response availability, rating and record-existence decisions, then review missed outcomes against the selected requirements. Supporting duplicate checks and carrier listing stay visible in the report, with their scope explained; the full reporting denominator stays unchanged. The reporting classes are listed in the [coverage scope](LO3-testing-results-and-evaluations.md#33-structural-coverage).
 
-Functional checks compare amounts with independent expected values, retrieved manifests with the original bytes, and failure responses with the required storage state. For R-Q2, POST and both GET operations use the workload and 100 ms criterion in the [timing plan](Q2-timing-plan.md). Timing runs separately, with JaCoCo disabled to avoid probe overhead. Source inspection checks separated responsibilities and replaceable dependencies against the [R-Q3 criteria](Q3-inspection.md#criteria-evidence-and-findings).
+Functional checks compare amounts with independent expected values, retrieved manifests with the original bytes, and failure responses with the required storage state. For R-Q2, POST and both GET operations use the workload and 100 ms criterion in the [timing plan](timing-test-plan.md). Timing runs separately, with JaCoCo disabled to avoid probe overhead. Source inspection checks separated responsibilities in the [calculation code](../src/main/java/de/campusshop/dispatch/service/ChargeCalculator.java#L16-L20) and replaceable dependencies in the [service constructor](../src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54).
 
 ## 2. Instrumentation
 
@@ -98,9 +98,9 @@ JaCoCo shows execution coverage, not whether assertions detect incorrect behavio
 
 ## Supporting Documents and Evidence
 
-- [Timing test plan](Q2-timing-plan.md)
-- [Structural coverage scope and criteria](structural-coverage-plan.md)
-- [Maintainability and testability inspection](Q3-inspection.md)
+- [Timing test plan](timing-test-plan.md)
+- [Structural coverage scope and criteria](LO3-testing-results-and-evaluations.md#33-structural-coverage)
+- [Service dependencies](../src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54)
 - [Functional and coverage results](test-results/2026-12-02-ca-functional-01/RESULTS.md)
 - [System timing results](test-results/2026-12-02-ca-timing-01/RESULTS.md)
 - [Original baseline](baseline/2026-12-01-java21/RESULTS.md)

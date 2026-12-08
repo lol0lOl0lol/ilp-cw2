@@ -1,4 +1,6 @@
-# Q2 response-time checks
+# Timing Test Plan
+
+This document records timing-test details selected by the student, with AI assistance in their development and organisation.
 
 Defined on 2 December 2026, before execution. Status: [formally executed](test-results/2026-12-02-ca-timing-01/RESULTS.md); five cases passed and one failed.
 The 100 ms criterion is selected for ST, not required by the ILP specification.

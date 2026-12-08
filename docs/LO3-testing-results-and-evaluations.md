@@ -61,7 +61,7 @@ JaCoCo records line and branch execution for the fixed seven-class scope.
 The feature-based review uses a **10/10** branch execution target for Calculation
 and Archiving, while retaining all 16 outcomes in the full report.
 Failure-injection tests also check exception paths, which its branch counter does
-not measure. The [source inspection](Q3-inspection.md) assesses R-Q3's separated
+not measure. Inspection of the [calculation code](../src/main/java/de/campusshop/dispatch/service/ChargeCalculator.java#L16-L20) and [service constructor](../src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54) assesses R-Q3's separated
 responsibilities and replaceable dependencies. This is an AI-assisted individual
 inspection, not an independent peer review.
 
@@ -126,8 +126,8 @@ claim that this detailed inventory was written before execution.
   Inspect separated responsibilities and
   replaceable dependencies.
 
-  Source inspection uses the linked Q3 checklist and
-  source evidence; it is a qualitative assessment, not a passed executable test.
+  Source inspection uses the [calculation code](../src/main/java/de/campusshop/dispatch/service/ChargeCalculator.java#L16-L20) and [service constructor](../src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54);
+  it is a qualitative assessment, not a passed executable test.
 
 ### 2.2 Coverage and Satisfaction of the Criteria
 
@@ -146,9 +146,9 @@ pass (100% pass). A suite can therefore have full execution coverage and still f
 adequacy criterion. The 100 ms limit is a response acceptance criterion; merely
 executing all six workloads does not mean that their responses meet it.
 
-The [structural plan](structural-coverage-plan.md#adequacy-and-interpretation)
-and [timing plan](Q2-timing-plan.md#workload-and-oracle) supply the reporting scope
-and measurement conditions. No numeric partition or boundary coverage percentage
+The [structural coverage section](#33-structural-coverage) states the reporting scope,
+and the [timing plan](timing-test-plan.md#workload-and-oracle) supplies the
+measurement conditions. No numeric partition or boundary coverage percentage
 is claimed without a fixed inventory of those obligations.
 
 ### 2.3 What the Criteria Can and Cannot Show
@@ -237,10 +237,9 @@ and `UNRATED` oracles. Passing Archiving checks preserve the tested manifests,
 agree on archive/index links and remove the archive when cleanup is available.
 In each of the five passing timing workloads, every measured response is valid
 and within 100 ms. These outcomes support the checked requirements for the inputs
-and conditions used. The
-[inspection](Q3-inspection.md#assessment-and-limits) separately supports R-Q3's
-separated responsibilities and replaceable collaborators; it is not another
-passed executable test.
+and conditions used. Inspection of the [calculation code](../src/main/java/de/campusshop/dispatch/service/ChargeCalculator.java#L16-L20) and [service constructor](../src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54)
+separately supports R-Q3's separated responsibilities and replaceable
+collaborators; it is not another passed executable test.
 
 #### Limitations
 
@@ -253,7 +252,10 @@ do not establish capacity, cold-start performance or long-run reliability.
 ### 3.3 Structural Coverage
 
 The [JaCoCo report](test-results/2026-12-02-ca-functional-01/coverage/index.html)
-uses the [fixed seven-class scope](structural-coverage-plan.md#fixed-reporting-scope):
+reports only seven production classes: `ChargeCalculator`,
+`ShipmentRegistrationService`, `ShipmentQueryService`, `ManifestMapper`,
+`RestTariffClient`, `S3ManifestArchive` and `DynamoShipmentRepository`, including
+their generated lambda methods. This fixed scope is configured in `pom.xml`.
 
 | Metric | Covered / total | Coverage |
 | --- | ---: | ---: |
@@ -310,6 +312,5 @@ does not establish that expected values or assertions are correct.
 - [LO2 Test Plan](LO2-test-plan.md)
 - [Functional and coverage results](test-results/2026-12-02-ca-functional-01/RESULTS.md)
 - [System timing results](test-results/2026-12-02-ca-timing-01/RESULTS.md)
-- [Structural coverage scope and criteria](structural-coverage-plan.md)
-- [Timing test plan](Q2-timing-plan.md)
-- [Maintainability and testability inspection](Q3-inspection.md)
+- [Timing test plan](timing-test-plan.md)
+- [Service dependencies](../src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54)

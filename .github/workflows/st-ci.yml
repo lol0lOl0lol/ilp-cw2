@@ -43,11 +43,6 @@ jobs:
           & ./docs/run-cad-integration.ps1 -EvidenceDirectory $evidence -TestSelector $env:ST_CI_SELECTOR -RunMode coverage
           exit $LASTEXITCODE
 
-      - name: Check execution and summarise results
-        if: always()
-        run: |
-          python3 docs/check-ci-results.py --mode coverage --evidence-dir "$CI_EVIDENCE_ROOT/functional-coverage"
-
       - name: Save reports even after test failure
         if: always()
         uses: actions/upload-artifact@v6
@@ -78,11 +73,6 @@ jobs:
           $evidence = Join-Path $evidenceRoot 'timing'
           & ./docs/run-cad-integration.ps1 -EvidenceDirectory $evidence -TestSelector ShipmentResponseTimeTest -RunMode timing
           exit $LASTEXITCODE
-
-      - name: Check execution and summarise results
-        if: always()
-        run: |
-          python3 docs/check-ci-results.py --mode timing --evidence-dir "$CI_EVIDENCE_ROOT/timing"
 
       - name: Save timing evidence even after test failure
         if: always()

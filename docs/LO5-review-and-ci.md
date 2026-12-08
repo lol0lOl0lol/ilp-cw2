@@ -1,9 +1,8 @@
 # LO5 Reviews and Automated Testing
 
-**Working status:** 5.1 and 5.2 have drafts. Sections 5.3 and 5.4 below are
-frameworks to be completed. The first hosted functional/coverage run has been
-verified: 82/83 passed, with the retained R-A6 failure and no skipped tests.
-The optional timing job was not selected.
+**Working status:** all four sections have drafts. The first hosted
+functional/coverage run has been verified: 82/83 passed, with the retained R-A6
+failure and no skipped tests. The optional timing job was not selected.
 
 ## 5.1 Code Review
 
@@ -163,31 +162,75 @@ replace GitHub's workflow validation or an actual hosted run.
 
 ## 5.3 Test Automation
 
-**Status: framework only — to be completed.**
-
 ### Automated Activities
 
-TODO: Describe which testing activities are automated, how the workflow invokes
-the runner, and how functional/coverage and timing execution are separated.
-Refer to the pipeline details in 5.2 where useful rather than repeating them.
+The [pipeline](#52-ci-pipeline) invokes the existing
+[test runner](run-cad-integration.ps1) to prepare the environment, compile the
+code, run the selected tests and collect their results. JUnit and the assertions
+check the fixed expected outcomes; JaCoCo records structural coverage. The
+[report checker](check-ci-results.py) checks case totals, selected classes,
+skipped cases and report availability, then produces a job summary. The workflow
+uploads the evidence even when the tests fail.
+
+Functional tests and coverage run together on a push. Timing is configured as a
+separate manual job without JaCoCo; it was not run in the first hosted execution.
+The CI configuration and report checker were prepared with AI assistance.
 
 ### Evaluation of the Automation
 
-TODO: Evaluate repeatability, setup and maintenance costs, report collection,
-and the decisions that still need human judgement.
+For me, reducing repeated operations and keeping the results are both useful.
+I do not need to configure the test endpoint, start the isolated storage
+environment and run each test class manually every time. Logs, reports, source
+hashes and environment records are collected together, so I can inspect a
+failure afterwards and relate it to the tested version. The first hosted run
+demonstrates this collection after a real test failure; it does not measure how
+much time the automation saves.
+
+There is still a maintenance cost. The runner, workflow and expected case totals
+need updating when the suite changes, and image or dependency downloads can
+block execution. Coverage is collected, but the current pipeline does not enforce
+the scoped 10/10 branch target automatically. Its interpretation still needs the
+mapping discussed in LO3. Choosing requirements, checking the expected results
+and explaining failures also remain manual work. The
+[code review](#51-code-review) complements the automated checks when examining
+the missing recovery behaviour.
 
 ## 5.4 CI Pipeline Validation
 
-**Status: framework to be completed — the first hosted functional/coverage run is verified.**
-
 ### Execution Evidence
 
-The first run's links, commit, outcomes and unchanged downloaded reports are
-recorded in the [CI evidence](test-results/2026-12-07-ci-47938774857/RESULTS.md).
-TODO: Use this evidence to complete the account of pipeline validation.
+The first [hosted run](https://github.com/lol0lOl0lol/ilp-cw2/actions/runs/47938774857)
+was triggered by a push of commit `ef29724` to `master` on 7 December 2026.
+The [saved evidence](test-results/2026-12-07-ci-47938774857/RESULTS.md) contains
+the downloaded reports and GitHub run, job and artifact records.
+
+- **Build and execution:** image preparation succeeded. Maven compiled the
+  application and tests for Java 21, then ran 65 unit, 8 integration and 10
+  system cases. No selected tests were skipped.
+- **Test outcomes:** 82/83 passed, with 1 assertion failure and 0 execution
+  errors. `failedRegistrationLeavesNoArchiveWhenCompensationFails` still found
+  a residual S3 archive, corresponding to R-A6. Maven returned `1` and the
+  workflow retained its failed status.
+- **Coverage:** report generation succeeded after the test failure. The report
+  contains 185/217 lines and 13/16 branch outcomes, matching the saved local
+  report for the same configured classes.
+- **Checking and report retention:** both steps succeeded. The
+  [execution check](test-results/2026-12-07-ci-47938774857/functional-coverage/ci-execution-check.json)
+  records the expected case totals and classes, no skipped cases and no report
+  problems. The downloaded artifact's SHA-256 matches GitHub's published digest.
 
 ### Evaluation of the Pipeline
 
-TODO: Compare the observed run with the design in 5.2. Check environment setup,
-actual execution, failure propagation and report retention. Record any blocked
-or unverified behaviour without presenting it as successful validation.
+The observed behaviour agrees with the design in [5.2](#52-ci-pipeline).
+The unchanged application still fails R-A6, so a failed test step is the expected
+outcome. The pipeline reports that failure while keeping the logs and coverage
+available for inspection. It does not hide the failure just because report
+checking succeeds. In particular, `execution_verified: true` confirms the
+execution checks passed; it does not mean all functional requirements passed.
+
+This run validates the push-triggered functional/coverage path with a real
+assertion failure. The timing job was intentionally unselected, so there are no
+new timing results. Manual and pull-request triggers, a fully passing hosted
+run and consistency across repeated hosted runs remain unverified. These limits
+do not change the observed result: the selected path built and ran the tests,
+propagated the failure and retained its evidence as planned.

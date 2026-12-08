@@ -11,8 +11,8 @@ Method: AI-assisted individual static review. This is not an independent peer re
 I use the five questions in the course's **Checklist for Review** (*Test
 Automation*, page 22) as the headings below. The review covers the selected
 Calculation and Archiving code, including tariff mapping, registration,
-storage, retrieval and HTTP exception handling. Each checkbox records a
-source-based observation within this scope, with existing tests as supporting evidence.
+storage, retrieval and HTTP exception handling. I record the source-review
+findings below, with existing tests as supporting evidence.
 
 #### Meaningful Naming
 
@@ -93,8 +93,8 @@ source-based observation within this scope, with existing tests as supporting ev
 #### Missing Recovery after Cleanup Failure
 
 The registration code catches and records the clean-up exception, but no further
-recovery step follows. The unresolved archive state is not explicitly tracked
-there. This missing recovery path is a possible explanation for the earlier
+recovery step follows. The code does not record that an orphaned archive remains.
+This missing recovery path is a possible explanation for the earlier
 R-A6 failure in the [Archiving report](test-results/2026-12-07-ci-47938774857/functional-coverage/surefire-reports/de.campusshop.dispatch.system.ManifestWorkflowSystemTest$Archiving.txt).
 The test's failure control throws before calling the real deletion method;
 the finding concerns service recovery rather than the SDK delete request.
@@ -102,7 +102,7 @@ the finding concerns service recovery rather than the SDK delete request.
 **Future work — code refinement:** define how unresolved clean-up is identified
 and recovered, then check the affected behaviour against the existing
 final-state expectation. Retrying may help temporary failures, but persistent
-failures still need a recovery policy. This refinement has not been implemented.
+failures still need a recovery policy.
 
 #### Outdated Test TODOs
 
@@ -158,10 +158,9 @@ Reusing the runner reduces differences between local and CI execution. Dedicated
 resources and recorded conditions help repeatability. The saved reports let me
 check whether all selected tests ran, including the conditional system tests.
 
-Docker/image availability and Maven downloads can still block execution.
+Docker image availability and Maven downloads can still block execution.
 LocalStack and controlled tariffs do not establish production AWS or live tariff
-behaviour. Test selection needs reviewing when the suite changes, and cloud timing results need
-their own environment record and interpretation.
+behaviour. Cloud timing results need their own environment record and interpretation.
 
 The observed run and its reports are evaluated in [Section 4](#4-ci-pipeline-validation).
 
@@ -177,10 +176,9 @@ The observed run and its reports are evaluated in [Section 4](#4-ci-pipeline-val
 ### 3.1 Automated Activities
 
 The [pipeline](#2-ci-pipeline) invokes the existing
-[test runner](run-cad-integration.ps1). Each test sets up its inputs and
-collaborators, calls the component or HTTP endpoint, and uses assertions to
-check the predefined expected results. JUnit runs the cases, and JaCoCo records
-structural coverage. The runner collects the reports for manual reading.
+[test runner](run-cad-integration.ps1). The tests prepare inputs and collaborators,
+execute the component or HTTP request, and check the expected results with
+assertions. The runner collects test and coverage reports for manual reading.
 
 The CI configuration was prepared with AI assistance.
 
@@ -193,8 +191,7 @@ hashes and environment records are collected together, so I can inspect a
 failure afterwards and relate it to the tested version.
 
 There is still a maintenance cost. The runner, workflow and test selection
-need reviewing when the suite changes, and image or dependency downloads can
-block execution. Execution and coverage collection are automated; choosing
+need reviewing when the suite changes. Execution and coverage collection are automated; choosing
 requirements, reviewing the test oracles, evaluating adequacy and explaining
 failures remain manual work. The
 [code review](#1-code-review) complements the automated checks when examining
@@ -234,9 +231,8 @@ The following evidence links point directly to files extracted from the
 
 The observed behaviour agrees with the design in [Section 2](#2-ci-pipeline).
 The unchanged application still fails R-A6, so a failed test step is the expected
-outcome. The pipeline reports that failure while keeping the logs and coverage
-available for inspection. This supports the pipeline's failure reporting and
-evidence retention; R-A6 remains unmet.
+outcome. The run shows that the pipeline reports a test failure and still saves
+the logs and coverage for inspection.
 
 This evidence covers the push-triggered functional/coverage job. The manual and
 pull-request triggers were not exercised in this run. The optional timing job

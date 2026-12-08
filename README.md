@@ -38,6 +38,7 @@ Versions are defined in [pom.xml](pom.xml), and service configuration in
 | Tool | Role |
 | --- | --- |
 | JUnit 5 | Defines tests run through Maven Surefire. |
+| AssertJ | Checks expected amounts, fields, bytes and stored state with assertions. |
 | Mockito | Controls collaborators/failures and verifies interactions. |
 | MockMvc | Checks Spring MVC request handling in-process. |
 | LocalStack | Provides isolated S3/DynamoDB emulation for system checks. |
@@ -51,9 +52,8 @@ Test source is organised under `src/test/java/de/campusshop/dispatch/`:
 | `integration/` | Tariff HTTP/configuration/mapper interactions and MVC with in-memory storage. Shared scaffolding is in `integration/support/`. |
 | `system/` | Full application HTTP workflows with LocalStack, and separate timing checks. |
 
-The [selected-test runner](docs/run-cad-integration.ps1) takes an explicit
-`TestSelector`, a fresh evidence directory under `docs/test-results/`, and
-`-RunMode functional`, `coverage` or `timing`. It supplies
+The [selected-test runner](docs/run-cad-integration.ps1) runs functional, coverage
+or separate timing checks and saves the evidence under `docs/test-results/`. It supplies
 `ST_INTEGRATION_AWS_ENDPOINT`, without which both system classes are skipped.
 Timing runs separately from coverage; ordinary runs exclude timing-tagged tests.
 
@@ -62,11 +62,17 @@ Timing runs separately from coverage; ordinary runs exclude timing-tagged tests.
 | [Original baseline](docs/baseline/2026-12-01-java21/RESULTS.md) | 10 passed; historical source and package names. |
 | [Calculation and Archiving functional tests and coverage](docs/test-results/2026-12-02-ca-functional-01/RESULTS.md) | 82 passed, 1 failed. |
 | [System timing](docs/test-results/2026-12-02-ca-timing-01/RESULTS.md) | 5 passed, 1 failed. |
+| [CI execution and saved reports](docs/LO5-review-and-ci.md#41-execution-evidence) | 82 passed, 1 failed; report upload succeeded. |
 
-Details: [test plan](docs/LO2-test-plan.md),
-[timing conditions](docs/timing-test-plan.md),
-[structural coverage scope](docs/LO3-testing-results-and-evaluations.md#33-structural-coverage), and
-[service dependencies](src/main/java/de/campusshop/dispatch/service/ShipmentRegistrationService.java#L46-L54).
+Portfolio documents:
+
+- [LO1: selected requirements](docs/LO1-selected-requirements.md)
+- [LO2: test plan and instrumentation](docs/LO2-test-plan.md)
+- [LO3: testing results and evaluations](docs/LO3-testing-results-and-evaluations.md)
+- [LO4: evaluation of the testing process](docs/LO4-testing-process-evaluation.md)
+- [LO5: code review and automated testing](docs/LO5-review-and-ci.md)
+
+Detailed measurement conditions are in the [timing test plan](docs/timing-test-plan.md).
 
 ## Requirements
 
@@ -84,11 +90,8 @@ authoritative source. ST quality targets are identified separately below.
 
 The [selected requirements](docs/LO1-selected-requirements.md) define these behaviours
 and the monetary accuracy, byte fidelity, response-time and qualitative criteria.
-Test source and saved reports keep their original short labels. `C1`–`C3`,
-`A1`/`A2` and `Q1`–`Q3` still match `R-C1`–`R-C3`, `R-A1`/`R-A2` and
-`R-Q1`–`R-Q3`. Original `A3` now refers to `R-A5` (retrieval), and original
-`A4` to `R-A6` (failed-registration clean-up). The derived integration requirements
-are `R-C4`/`R-C5` and `R-A3`/`R-A4` in the selected requirements document.
+Test source and saved reports keep their original short labels: old `A3` maps
+to `R-A5` (retrieval), and old `A4` to `R-A6` (failed-registration clean-up).
 
 Sources: calculation — ILP sections 2.2 and 3; archiving — sections 2.1, 4.0–4.1;
 maintainability/testability — sections 3.2 and 4.3. The 100 ms target is selected

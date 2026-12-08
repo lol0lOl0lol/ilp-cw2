@@ -21,13 +21,13 @@ The production code was kept fixed, so I did not assess regression after functio
 was not carried out with representative users, so I cannot say that the selected
 functions and targets meet their actual needs.
 
-What I have not evaluated is whether these workloads represent real use. I do
+I have not checked whether these workloads represent real use. I do
 not have an operational profile showing how often the operations and input sizes
 occur. The wider operational envelope and capacity limit have not been established
 either.
 
 I have not systematically evaluated how well the chosen test suites and assertions
-detect faults, nor have I tried to improve them based on the systematic evaluation. 
+detect faults.
 
 I planned thirty measurements per workload, but not repeated complete timing
 runs. So the plan does not assess variation between runs under the same conditions.
@@ -65,14 +65,12 @@ and replaceable dependencies in the [service constructor](../src/main/java/de/ca
   an S3 archive remains. So the required final storage state is not met. The
   detailed analysis is in [LO3](LO3-testing-results-and-evaluations.md#31-failed-tests).
 
-- **Branch execution: 10/10, meeting the reviewed target.** All ten outcomes
+- **Branch execution: 10/10, meeting the target.** All ten outcomes
   mapped to Calculation and Archiving are executed. Supporting outcomes are 3/6,
   giving 13/16 (81.25%) in the full report.
-  The focused target does not require 16/16 because those six supporting outcomes
-  are outside the selected functional scope. They remain counted in the report,
-  as explained in the [LO3 branch review](LO3-testing-results-and-evaluations.md#33-structural-coverage).
-  But meeting the 10/10 branch execution target does not satisfy the combined
-  adequacy criterion while R-A6 still fails.
+  The [LO3 branch review](LO3-testing-results-and-evaluations.md#33-structural-coverage)
+  explains the classification. But meeting the branch execution target does not
+  satisfy the adequacy criterion while R-A6 still fails.
 
 - **Timing: 5/6 workloads pass, against a target of 6/6.** Each passing workload
   has 30/30 valid measured responses within 100 ms.
@@ -86,18 +84,15 @@ together with isolated tests, supports separate responsibilities and replaceable
 
 ## 4. What Would I Do to Meet the Targets?
 
-I separate work towards the current targets from changes that would strengthen
-our testing beyond the present suite.
-
 ### 4.1 Meeting the Current Targets
 
 #### Failed Registration Clean-up
 
 I would review the clean-up in `ShipmentRegistrationService.register` and
 `S3ManifestArchive.remove`, considering retries for temporary failures and
-recovery for unfinished clean-up. Any design needs checking against R-A6:
-eventual deletion alone would not meet the current no-orphan state after a
-failed request, and persistent storage failure may prevent immediate removal.
+recovery for unfinished clean-up. Deleting the archive later would still leave
+an orphan when the failed request returns, so it would not meet the current
+R-A6 requirement. Persistent storage failure may prevent immediate removal.
 I would rerun the retained R-A6 case and the functional suite using the same
 oracle to assess progress from 82/83 towards 83/83.
 
@@ -126,16 +121,15 @@ The missing R-A5 HTTP check would exercise `ShipmentController`, the not-found
 paths in `ShipmentQueryService`, and the 404 mapping in `ProblemReportAdvice.notFound`.
 Unit tests already check `ShipmentNotFoundException`; this would check the
 response through the complete request path. It is a specification-based test
-obligation from Chapter 9 and a system verification check from Chapter 22, not
-diagnostic output.
+obligation from Chapter 9 and a system verification check from Chapter 22.
 
 #### Operational Profile
 
-Beyond the issues evaluated in [LO3](LO3-testing-results-and-evaluations.md#31-failed-tests),
-I could try a pre-release version with representative users in a controlled alpha
-test. Usage records and feedback could help build an initial operational profile
-and improve timing workloads and targets. The profile would still need checking,
-since controlled use may differ from production.
+A controlled alpha test of a pre-release version with representative users could
+provide usage records and feedback. These could help build an initial operational
+profile and improve the timing workloads and targets discussed in
+[LO3](LO3-testing-results-and-evaluations.md#31-failed-tests). The profile would
+still need checking, since controlled use may differ from production.
 
 #### Mutation Testing
 
@@ -146,12 +140,11 @@ changes and check whether the tests kill the mutants. Using a passing baseline
 keeps an existing failure from being mistaken for detecting a mutation. If a
 mutant survives, I would check whether it is equivalent to the original or
 whether a case or assertion is missing. This could guide useful additions to
-the suite, instead of just increasing its size. It would not establish
-production reliability.
+the suite, instead of just increasing its size.
 
 ## Supporting Documents and Evidence
 
-- [Selected requirements and numbering](LO1-selected-requirements.md)
+- [Selected requirements](LO1-selected-requirements.md)
 - [LO2 Test Plan](LO2-test-plan.md)
 - [LO3 results, analysis and limitations](LO3-testing-results-and-evaluations.md)
 - [Functional and coverage run](test-results/2026-12-02-ca-functional-01/RESULTS.md)

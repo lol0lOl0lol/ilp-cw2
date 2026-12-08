@@ -76,13 +76,9 @@ claim that this detailed inventory was written before execution.
 
 - **Calculation requirements**
 
-  <br>
-
   Exercise selected fee/surcharge combinations,
   rounding boundaries, rounded-parcel totals and rated/mixed/all-unrated shipments.
   Check independent amounts and required fields.
-
-  <br>
 
   JUnit 5 runs the cases; AssertJ
   checks amounts, scale and fields; parameter capture checks repository arguments.
@@ -91,13 +87,9 @@ claim that this detailed inventory was written before execution.
 
 - **Archiving and interaction requirements**
 
-  <br>
-
   Exercise original-byte preservation,
   archive/index agreement, retrieval and selected write/cleanup failures. Check
   the response and stored state.
-
-  <br>
 
   Controlled tariff/storage collaborators and
   Mockito provide scaffolding. Captured SDK arguments, direct storage reads and
@@ -107,14 +99,10 @@ claim that this detailed inventory was written before execution.
 
 - **Production code**
 
-  <br>
-
   Execute the ten identified branch outcomes mapped to
   Calculation and Archiving at least once: target **10/10**. The six supporting
   outcomes remain in the full report, but **16/16** is not required for this
   focused target.
-
-  <br>
 
   JaCoCo measures executed outcomes; the branch inventory in
   Section 3.3 explains scope and missed outcomes, including supporting decisions
@@ -124,13 +112,9 @@ claim that this detailed inventory was written before execution.
 
 - **Response-time requirement**
 
-  <br>
-
   Exercise POST, summary GET and raw-manifest GET
   with 1 and 10 parcels, using the specified warm-up and sampling. Each of the
   30 measured responses per workload must be valid and take at most 100 ms.
-
-  <br>
 
   `System.nanoTime()` and saved CSV/JSON measure elapsed time; functional
   assertions check validity outside the timer.
@@ -139,12 +123,8 @@ claim that this detailed inventory was written before execution.
 
 - **Qualitative requirement R-Q3**
 
-  <br>
-
   Inspect separated responsibilities and
   replaceable dependencies.
-
-  <br>
 
   Source inspection uses the linked Q3 checklist and
   source evidence; it is a qualitative assessment, not a passed executable test.
